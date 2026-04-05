@@ -1,0 +1,2210 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>drama-agent-factory 中文中控台</title>
+    <style>
+      :root {
+        --bg: #f4efe8;
+        --panel: #fffdf9;
+        --soft: #faf6ef;
+        --ink: #241c16;
+        --muted: #6e6157;
+        --line: #dfd2c2;
+        --accent: #b64f34;
+        --accent-dark: #8f3f29;
+        --ok: #2e7d4c;
+        --warn: #b26a13;
+        --error: #b63535;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+        color: var(--ink);
+        background: linear-gradient(180deg, #f8f2ea 0%, #f1ece5 100%);
+      }
+      .page { max-width: 1460px; margin: 0 auto; padding: 24px 18px 56px; }
+      .hero, .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        padding: 18px;
+        box-shadow: 0 16px 40px rgba(54, 31, 16, 0.08);
+      }
+      .hero { padding: 28px; }
+      h1, h2, h3, p { margin-top: 0; }
+      .sub, .hint, .tiny { color: var(--muted); line-height: 1.7; }
+      .toolbar, .row { display: flex; gap: 10px; flex-wrap: wrap; }
+      .stack { display: grid; gap: 18px; margin-top: 20px; }
+      .grid-2, .grid-3, .grid-4, .split { display: grid; gap: 18px; }
+      .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .split { grid-template-columns: minmax(320px, 420px) minmax(0, 1fr); }
+      .card, .list-card, .kv-item, .overview-card, .flow-card {
+        background: #fffaf4;
+        border: 1px solid #eadfce;
+        border-radius: 16px;
+        padding: 14px;
+      }
+      .flow-card, .list-card { cursor: pointer; }
+      .list-card.active, .flow-card.active { border-color: var(--accent); background: #fff6ec; }
+      .overview-card .value { font-size: 24px; font-weight: 800; margin-top: 6px; }
+      input, select, textarea, button {
+        width: 100%;
+        padding: 11px 13px;
+        border-radius: 12px;
+        font: inherit;
+      }
+      input, select, textarea {
+        border: 1px solid var(--line);
+        background: #fffdfa;
+        color: inherit;
+      }
+      textarea { min-height: 120px; resize: vertical; }
+      button {
+        border: none;
+        background: var(--accent);
+        color: white;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      button.secondary { background: #eadbc8; color: #5f4536; }
+      button.ghost { background: transparent; color: var(--accent-dark); border: 1px solid var(--line); }
+      button:disabled { cursor: not-allowed; opacity: 0.6; }
+      .tab-button.active { background: var(--accent-dark); }
+      .tab-button.secondary { background: #eadbc8; color: #5f4536; }
+      .field, .list, .kv, .flow-grid { display: grid; gap: 10px; }
+      .run-list, .artifact-list, .prompt-list { max-height: 540px; overflow: auto; }
+      .console-nav {
+        background: rgba(255, 253, 249, 0.86);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 10px;
+        position: sticky;
+        top: 12px;
+        z-index: 10;
+      }
+      .section-nav-button {
+        width: auto;
+        min-width: 110px;
+        background: #eadbc8;
+        color: #5f4536;
+      }
+      .section-nav-button.active {
+        background: var(--accent-dark);
+        color: #fff;
+      }
+      .section-nav-button .tiny {
+        color: inherit;
+        line-height: 1.3;
+      }
+      .section-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: flex-start;
+        flex-wrap: wrap;
+      }
+      .compact-details {
+        margin-top: 16px;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: #fffbf6;
+        padding: 12px 14px;
+      }
+      .compact-details summary {
+        cursor: pointer;
+        font-weight: 700;
+      }
+      .summary-grid {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      }
+      .progress-strip {
+        display: grid;
+        gap: 10px;
+        margin-top: 16px;
+      }
+      .progress-bar {
+        width: 100%;
+        height: 12px;
+        border-radius: 999px;
+        background: #efe3d7;
+        overflow: hidden;
+        border: 1px solid #eadfce;
+      }
+      .progress-bar-fill {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #d37d45 0%, #b64f34 100%);
+        border-radius: 999px;
+        transition: width 0.25s ease;
+      }
+      .trace-grid {
+        display: grid;
+        gap: 10px;
+        margin-top: 14px;
+      }
+      .trace-item {
+        background: #fff8f1;
+        border: 1px solid #eadfce;
+        border-radius: 14px;
+        padding: 12px;
+      }
+      .summary-block {
+        background: #fff8f1;
+        border: 1px solid #eadfce;
+        border-radius: 14px;
+        padding: 12px;
+      }
+      .summary-block strong {
+        display: block;
+        margin-top: 6px;
+        font-size: 18px;
+      }
+      .bullet-list {
+        margin: 0;
+        padding-left: 18px;
+        color: var(--muted);
+        line-height: 1.7;
+      }
+      .artifact-view {
+        display: grid;
+        gap: 14px;
+      }
+      .artifact-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .download-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 140px;
+        padding: 10px 14px;
+        border-radius: 12px;
+        background: #eadbc8;
+        color: #5f4536;
+        text-decoration: none;
+        font-weight: 700;
+      }
+      .inline-danger-button {
+        width: auto;
+        min-width: 96px;
+        padding: 8px 12px;
+        border-radius: 10px;
+        background: #f8dfdf;
+        color: var(--error);
+        border: 1px solid #efc8c8;
+        font-weight: 700;
+      }
+      .readable-document {
+        background: #fffaf4;
+        border: 1px solid #eadfce;
+        border-radius: 16px;
+        padding: 18px;
+        display: grid;
+        gap: 16px;
+      }
+      .readable-section {
+        display: grid;
+        gap: 10px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #efe2d4;
+      }
+      .readable-section:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+      }
+      .readable-columns {
+        display: grid;
+        gap: 14px;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      }
+      .readable-list {
+        margin: 0;
+        padding-left: 20px;
+        line-height: 1.8;
+      }
+      .table-wrap {
+        overflow: auto;
+      }
+      .readable-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 720px;
+      }
+      .readable-table th,
+      .readable-table td {
+        border: 1px solid #eadfce;
+        padding: 10px 12px;
+        text-align: left;
+        vertical-align: top;
+        line-height: 1.7;
+      }
+      .readable-table th {
+        background: #f7efe4;
+      }
+      .script-episode {
+        border: 1px solid #eadfce;
+        border-radius: 16px;
+        padding: 16px;
+        background: #fffdf9;
+        display: grid;
+        gap: 12px;
+      }
+      .script-scene {
+        border: 1px solid #efe2d4;
+        border-radius: 14px;
+        padding: 14px;
+        background: #fff8f1;
+      }
+      .dialogue-list {
+        display: grid;
+        gap: 4px;
+      }
+      .dialogue-row {
+        margin: 0;
+        line-height: 1.8;
+      }
+      .speaker {
+        font-weight: 700;
+      }
+      .doc-lead {
+        margin: 0;
+      }
+      .artifact-raw {
+        background: #241c16;
+        color: #f7efe4;
+        border-radius: 14px;
+        padding: 14px;
+      }
+      .micro-note {
+        margin-top: 8px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: #efe3d7;
+        color: #6a4d3a;
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .badge.ok { background: #def0e5; color: var(--ok); }
+      .badge.warn { background: #f6ead6; color: var(--warn); }
+      .badge.error { background: #f8dfdf; color: var(--error); }
+      .ok { color: var(--ok); }
+      .warn { color: var(--warn); }
+      .error { color: var(--error); }
+      .hidden { display: none !important; }
+      pre {
+        margin: 0;
+        white-space: pre-wrap;
+        word-break: break-word;
+        font-family: "Consolas", "Courier New", monospace;
+        line-height: 1.6;
+        font-size: 13px;
+      }
+      @media (max-width: 1180px) {
+        .grid-2, .grid-3, .grid-4, .split { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <section class="hero">
+        <h1>短剧改编中文中控台</h1>
+        <p class="sub">
+          这里直接接到现有后端接口，不重做系统。当前版本优先把模型切换、上传运行、提示词管理做成真实可用，再把流程状态、产物查看和运行记录一起串起来。
+        </p>
+        <div class="toolbar">
+          <button class="tab-button active" id="tab-console" type="button">中控台</button>
+          <button class="tab-button secondary" id="tab-prompts" type="button">提示词管理</button>
+          <a class="badge" href="/docs" style="text-decoration:none">打开 API 文档</a>
+        </div>
+      </section>
+
+      <section class="stack" id="console-view">
+        <div class="grid-4" id="overview-cards"></div>
+        <div class="toolbar console-nav">
+          <button class="section-nav-button active" data-console-section="start" type="button">1. 开始操作</button>
+          <button class="section-nav-button" data-console-section="progress" type="button">2. 看流程进度</button>
+          <button class="section-nav-button" data-console-section="results" type="button">3. 看结果产物</button>
+          <button class="section-nav-button" data-console-section="history" type="button">4. 看历史记录</button>
+        </div>
+
+        <section class="stack console-section" id="console-section-start">
+          <div class="grid-2">
+            <section class="panel">
+              <div class="section-head">
+                <div>
+                  <h2>模型切换区</h2>
+                  <p class="tiny">先选当前要用的模型。高级的模型增删放在下面折叠区域里，避免把页面拉太长。</p>
+                </div>
+              </div>
+              <div class="field">
+                <label for="model-select">当前默认模型</label>
+                <select id="model-select"></select>
+              </div>
+              <div class="row" style="margin-top:12px">
+                <button id="save-model-button" type="button">保存并立即生效</button>
+                <button id="refresh-models-button" type="button" class="secondary">刷新模型列表</button>
+                <button id="test-model-button" type="button" class="ghost">测试当前接口是否调通</button>
+              </div>
+              <div id="model-message" style="margin-top:12px;font-weight:700"></div>
+              <div id="api-test-result" class="kv" style="margin-top:12px"></div>
+              <div class="list" id="model-list" style="margin-top:16px"></div>
+
+              <details class="compact-details">
+                <summary>高级：新增 / 修改 / 删除模型项</summary>
+                <div class="micro-note">后续前端增减 API / 模型时，优先在这里维护，不需要改代码。</div>
+                <div class="grid-2" style="margin-top:12px">
+                  <div class="field">
+                    <label for="registry-model-name">模型名称</label>
+                    <input id="registry-model-name" type="text" placeholder="例如：claude-sonnet-4-6" />
+                  </div>
+                  <div class="field">
+                    <label for="registry-provider-select">供应商</label>
+                    <select id="registry-provider-select">
+                      <option value="anthropic">Anthropic / Claude</option>
+                      <option value="deepseek">DeepSeek</option>
+                      <option value="volcengine">火山 / 豆包</option>
+                      <option value="openai">OpenAI</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="grid-2" style="margin-top:12px">
+                  <div class="field">
+                    <label for="registry-base-url">接口地址（Base URL）</label>
+                    <input id="registry-base-url" type="text" placeholder="例如：https://api.anthropic.com/v1/" />
+                  </div>
+                  <div class="field">
+                    <label for="registry-api-env-name">API key 环境变量名</label>
+                    <input id="registry-api-env-name" type="text" placeholder="例如：DAF_ANTHROPIC_API_KEY" />
+                  </div>
+                </div>
+                <div class="grid-2" style="margin-top:12px">
+                  <div class="field">
+                    <label for="registry-api-key">API Key（留空表示不修改）</label>
+                    <input id="registry-api-key" type="password" placeholder="可直接在页面里更新当前模型的 API key" />
+                  </div>
+                  <div class="field">
+                    <label>密钥操作</label>
+                    <div class="row">
+                      <button id="save-registry-key-button" type="button" class="secondary">保存密钥</button>
+                      <button id="clear-registry-key-button" type="button" class="ghost">清除密钥</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="grid-3" style="margin-top:12px">
+                  <div class="field">
+                    <label for="registry-structured-select">结构化输出</label>
+                    <select id="registry-structured-select">
+                      <option value="true">支持</option>
+                      <option value="false">不支持</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="registry-reasoning-select">推理能力</label>
+                    <select id="registry-reasoning-select">
+                      <option value="true">支持</option>
+                      <option value="false">不支持</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="registry-enabled-select">是否启用</label>
+                    <select id="registry-enabled-select">
+                      <option value="true">启用</option>
+                      <option value="false">停用</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="row" style="margin-top:12px">
+                  <button id="new-registry-model-button" type="button" class="secondary">新建模型项</button>
+                  <button id="save-registry-model-button" type="button">保存模型项</button>
+                  <button id="delete-registry-model-button" type="button" class="ghost">删除当前模型项</button>
+                </div>
+                <div id="registry-model-message" class="tiny" style="margin-top:12px"></div>
+              </details>
+            </section>
+
+            <section class="panel">
+              <div class="section-head">
+                <div>
+                  <h2>执行操作区</h2>
+                  <p class="tiny">操作顺序推荐：先上传小说，再选运行模式，最后开始运行。</p>
+                </div>
+              </div>
+              <div class="grid-2">
+                <div class="field">
+                  <label for="novel-file">上传小说文件</label>
+                  <input id="novel-file" type="file" accept=".txt,.md,.docx,.pdf" />
+                </div>
+                <div class="field">
+                  <label for="novel-display-name">小说名称 / 文件名</label>
+                  <input id="novel-display-name" type="text" placeholder="上传后自动显示，也可手动备注" />
+                </div>
+              </div>
+
+              <div class="grid-3" style="margin-top:14px">
+                <div class="field">
+                  <label for="run-mode-select">运行模式</label>
+                  <select id="run-mode-select">
+                    <option value="preview_run">快速预览</option>
+                    <option value="production_run">正式生产</option>
+                    <option value="evaluate_only">仅立项评估</option>
+                    <option value="rerun">从某节点重跑</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="episode-mode-select">集数模式</label>
+                  <select id="episode-mode-select">
+                    <option value="auto">自动判断</option>
+                    <option value="manual">手动指定</option>
+                  </select>
+                </div>
+                <div class="field" id="manual-target-wrapper">
+                  <label for="manual-target-select">手动集数</label>
+                  <select id="manual-target-select">
+                    <option value="40">40 集</option>
+                    <option value="60">60 集</option>
+                    <option value="80">80 集</option>
+                    <option value="100">100 集</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid-2" style="margin-top:14px">
+                <div class="field">
+                  <label for="rerun-run-select">重跑目标 run</label>
+                  <select id="rerun-run-select"><option value="">请选择历史 run</option></select>
+                </div>
+                <div class="field">
+                  <label for="rerun-node-select">从哪个节点重跑</label>
+                  <select id="rerun-node-select"></select>
+                </div>
+              </div>
+
+              <div class="field" style="margin-top:14px">
+                <label for="operator-notes">补充要求</label>
+                <textarea id="operator-notes" placeholder="可以写：想偏甜一点 / 更强调打脸 / 先只评估。"></textarea>
+              </div>
+
+              <div class="row" style="margin-top:12px">
+                <button id="upload-button" type="button" class="secondary">先上传小说</button>
+                <button id="run-button" type="button">开始运行</button>
+              </div>
+
+              <div class="summary-grid" style="margin-top:16px">
+                <div class="summary-block">
+                  <div class="tiny">当前小说</div>
+                  <strong id="current-novel-info">未上传</strong>
+                </div>
+                <div class="summary-block">
+                  <div class="tiny">当前 run</div>
+                  <strong id="current-run-info">未开始</strong>
+                </div>
+                <div class="summary-block">
+                  <div class="tiny">一句话摘要</div>
+                  <strong id="current-run-summary">等待运行</strong>
+                </div>
+              </div>
+              <div class="progress-strip">
+                <div class="kv" id="current-run-progress"><div class="kv-item">当前还没有运行中的进度信息。</div></div>
+                <div class="progress-bar"><div class="progress-bar-fill" id="current-run-progress-bar"></div></div>
+              </div>
+              <div id="run-message" style="margin-top:12px;font-weight:700"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="stack console-section hidden" id="console-section-progress">
+          <div class="grid-2">
+            <section class="panel">
+              <div class="section-head">
+                <div>
+                  <h2>流程导航区</h2>
+                  <p class="tiny">点任一步，都能看状态、耗时、模型和是否已产出结果。</p>
+                </div>
+              </div>
+              <div class="flow-grid" id="flow-grid"></div>
+            </section>
+            <section class="panel">
+              <div class="section-head">
+                <div>
+                  <h2>节点详情</h2>
+                  <p class="tiny">普通人优先看“当前状态、产物、错误信息”。</p>
+                </div>
+              </div>
+              <div class="kv" id="flow-detail"><div class="kv-item">点击左侧节点后，这里显示节点详情。</div></div>
+            </section>
+          </div>
+
+          <section class="panel">
+            <div class="section-head">
+              <div>
+                <h2>Agent 中文对照区</h2>
+                <p class="tiny">如果看不懂技术名称，直接用这里的中文名称对照。</p>
+              </div>
+            </div>
+            <div class="grid-4" id="agent-map"></div>
+          </section>
+        </section>
+
+        <section class="stack console-section hidden" id="console-section-results">
+          <div class="split">
+            <section class="panel">
+              <div class="section-head">
+                <div>
+                  <h2>产物中心</h2>
+                  <p class="tiny">先点一个产物，再看右侧“普通人摘要”。</p>
+                </div>
+              </div>
+              <div class="artifact-list list" id="artifact-list"></div>
+            </section>
+            <section class="panel">
+              <div class="section-head">
+                <div>
+                  <h2>产物查看区</h2>
+                  <p class="tiny">默认只看整理后的中文结果；原始结构化结果收在下面的技术详情里。</p>
+                </div>
+              </div>
+              <div class="artifact-view">
+                <div class="kv" id="artifact-meta"><div class="kv-item">请先点击一个 artifact。</div></div>
+                <div class="summary-grid" id="artifact-summary"><div class="summary-block">这里会显示整理后的关键摘要，方便普通人员先看结论。</div></div>
+                <div class="artifact-actions" id="artifact-downloads"></div>
+                <div class="readable-document" id="artifact-readable"><div class="kv-item">这里会直接显示整理后的中文结果、方案稿、大纲或剧本文档。</div></div>
+                <details class="compact-details">
+                  <summary>技术详情：查看原始结构化结果</summary>
+                  <pre id="artifact-content" class="artifact-raw" style="margin-top:14px"></pre>
+                </details>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="stack console-section hidden" id="console-section-history">
+          <div class="split">
+            <section class="panel">
+              <div class="section-head">
+                <div>
+                  <h2>运行记录区</h2>
+                  <p class="tiny">点任意一条历史 run，就会自动带出摘要、流程和产物。</p>
+                </div>
+              </div>
+              <div class="run-list list" id="run-history-list"></div>
+            </section>
+            <section class="panel">
+              <div class="section-head">
+                <div>
+                  <h2>当前 run 摘要</h2>
+                  <p class="tiny">这里是给普通人看的核心结论，不必先看原始结构化数据。</p>
+                </div>
+              </div>
+              <div class="kv" id="run-detail-summary"><div class="kv-item">请先选择一条 run 记录。</div></div>
+            </section>
+          </div>
+        </section>
+      </section>
+
+      <section class="stack hidden" id="prompts-view">
+        <div class="split">
+          <section class="panel">
+            <h2>提示词列表</h2>
+            <div class="hint">这里直接读取 `prompts/*.md` 真实文件。保存后，对后续运行生效。</div>
+            <div class="prompt-list list" id="prompt-list" style="margin-top:16px"></div>
+          </section>
+          <section class="panel">
+            <h2>提示词管理区</h2>
+            <div class="kv" id="prompt-meta"><div class="kv-item">请先在左侧选择一个提示词文件。</div></div>
+            <div class="field" style="margin-top:14px">
+              <label for="prompt-editor">可编辑正文</label>
+              <textarea id="prompt-editor" placeholder="选择提示词后即可直接编辑。"></textarea>
+            </div>
+            <div class="row" style="margin-top:12px">
+              <button id="save-prompt-button" type="button">保存提示词</button>
+              <button id="reload-prompt-button" type="button" class="secondary">重新读取</button>
+              <button id="restore-prompt-button" type="button" class="ghost" disabled>恢复默认（暂未接入）</button>
+            </div>
+            <div id="prompt-message" style="margin-top:12px;font-weight:700"></div>
+            <div class="hint" style="margin-top:10px">
+              提醒：保存后只影响后续运行；当前页面会用“提示词最后修改时间”和“选中 run 开始时间”做一个最小判断，帮助你看这个 run 是否用了最新提示词。
+            </div>
+          </section>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      const DISPLAY = {
+        nodes: {
+          orchestrator: "总控台",
+          novel_ingest: "小说导入",
+          ip_decomposer: "原著拆解",
+          rules_resolver: "规则解析",
+          story_sanitizer: "策划清洗",
+          project_evaluator: "立项评估",
+          commercial_adapter: "改编策划",
+          episode_planner: "分集规划",
+          script_writer: "剧本写作",
+          qa_growth: "质检增长",
+        },
+        nodeDescriptions: {
+          novel_ingest: "读取小说、切章节、生成元数据与 source map。",
+          ip_decomposer: "提取人物、关系、事件、hooks、爽点和可删支线。",
+          story_sanitizer: "把全文理解结果压缩成更干净的策划级控制文件。",
+          rules_resolver: "把 business rules 解析为当前 run 的规则快照。",
+          project_evaluator: "判断适不适合改、值不值得改、适合多少集。",
+          commercial_adapter: "生成商业化改编策略和推荐集数承接。",
+          episode_planner: "按实际集数和规则模板生成分集卡。",
+          script_writer: "生成前 10 集结构化剧本。",
+          qa_growth: "按规则做质检评分并给投流建议。",
+        },
+        prompts: {
+          _shared_constraints: { label: "共享硬规则", description: "统一约束所有 agent 的通用输出纪律，运行时会自动拼接到各个 prompt 前面。" },
+          novel_ingest: { label: "小说导入", description: "控制文本清洗、章节切分、元数据提取。" },
+          ip_decomposer: { label: "原著拆解", description: "控制人物、关系、事件与 hooks 拆解。" },
+          project_evaluator: { label: "立项评估", description: "控制适改评分、爆款潜力评分与推荐题材。" },
+          commercial_adapter: { label: "改编策划", description: "控制商业化改编策略、关系引擎和变现节奏。" },
+          episode_planner: { label: "分集规划", description: "控制整季节奏、高潮分布、钩子和付费点。" },
+          script_writer: { label: "剧本写作", description: "控制前 10 集剧本的短剧化表达。" },
+          qa_growth: { label: "质检增长", description: "控制规则驱动质检、修复建议和增长包。" },
+        },
+        artifacts: {
+          "resolved_business_rules.json": "规则快照",
+          "project_evaluator.json": "立项评估结果",
+          "initial_global_story_control.json": "初始全局控制文件",
+          "chapter_chunk_index.json": "章节块索引",
+          "chunk_extractions.json": "章节块抽取结果",
+          "global_story_control.json": "全局故事控制文件",
+          "sanitized_story_control.json": "策划清洗后的全局控制文件",
+          "character_bible.json": "人物圣经",
+          "sanitized_character_bible.json": "策划清洗后的人物圣经",
+          "plot_timeline.json": "剧情时间线",
+          "sanitized_plot_timeline.json": "策划清洗后的剧情时间线",
+          "reveal_plan.json": "秘密揭露计划",
+          "full_text_readiness_report.json": "全文理解合格报告",
+          "commercial_adapter.json": "改编策划结果",
+          "episode_planner.json": "分集规划结果",
+          "script_writer.json": "前 10 集剧本",
+          "qa_growth.json": "质检增长结果",
+          "run_summary.md": "运行摘要",
+          "novel_ingest.json": "小说导入结果",
+          "ip_decomposer.json": "原著拆解结果",
+          "story_sanitizer.json": "策划清洗结果",
+        },
+        runModes: {
+          full: "完整流程",
+          preview_run: "快速预览",
+          production_run: "正式生产",
+          evaluate_only: "仅立项评估",
+          rerun: "从某节点重跑",
+        },
+        statuses: {
+          pending: "待执行",
+          running: "进行中",
+          completed: "已完成",
+          failed: "需处理",
+          missing: "未产出",
+        },
+        goNoGo: {
+          go: "建议立项",
+          conditional_go: "谨慎立项",
+          no_go: "暂不建议立项",
+        },
+        subgenres: {
+          urban_reverse: "现言逆袭",
+          urban_sweet: "现言甜宠",
+          family_ethics: "家庭伦理",
+          female_awakening: "女性觉醒",
+          high_concept_romance: "高概念爱情",
+          rural_local_life: "乡土生活",
+          quality_male_intrigue: "精品男频",
+        },
+        audiences: {
+          female_18_34: "女性 18-34 核心受众",
+          urban_young_mixed: "年轻都市混合受众",
+          family_midlife_40_59: "家庭中年受众",
+          silver_60_plus: "银发受众",
+          male_quality_segment: "男频品质受众",
+        },
+        providers: {
+          anthropic: "Claude",
+          deepseek: "DeepSeek",
+          volcengine: "火山 / 豆包",
+          openai: "OpenAI",
+        },
+        flowOrder: [
+          "novel_ingest",
+          "ip_decomposer",
+          "story_sanitizer",
+          "rules_resolver",
+          "project_evaluator",
+          "commercial_adapter",
+          "episode_planner",
+          "script_writer",
+          "qa_growth",
+        ],
+        rerunNodes: [
+          "novel_ingest",
+          "ip_decomposer",
+          "story_sanitizer",
+          "project_evaluator",
+          "commercial_adapter",
+          "episode_planner",
+          "script_writer",
+          "qa_growth",
+        ],
+      };
+
+      const MODEL_PROVIDER_DEFAULTS = {
+        anthropic: {
+          base_url: "https://api.anthropic.com/v1/",
+          api_key_env_name: "DAF_ANTHROPIC_API_KEY",
+        },
+        deepseek: {
+          base_url: "https://api.deepseek.com/v1",
+          api_key_env_name: "DAF_DEEPSEEK_API_KEY",
+        },
+        volcengine: {
+          base_url: "https://ark.cn-beijing.volces.com/api/v3",
+          api_key_env_name: "DAF_ARK_API_KEY",
+        },
+        openai: {
+          base_url: "https://api.openai.com/v1",
+          api_key_env_name: "DAF_OPENAI_API_KEY",
+        },
+      };
+
+      const state = {
+        models: [],
+        prompts: [],
+        selectedPrompt: null,
+        selectedPromptDetail: null,
+        uploadedNovel: null,
+        runHistory: [],
+        selectedRunId: null,
+        selectedRunSnapshot: null,
+        selectedRunOutputs: [],
+        selectedRunArtifacts: {},
+        selectedReadableArtifacts: {},
+        selectedNode: null,
+        consoleSection: "start",
+        runPollTimer: null,
+      };
+
+      const els = {
+        consoleView: document.getElementById("console-view"),
+        promptsView: document.getElementById("prompts-view"),
+        tabConsole: document.getElementById("tab-console"),
+        tabPrompts: document.getElementById("tab-prompts"),
+        consoleSectionButtons: Array.from(document.querySelectorAll("[data-console-section]")),
+        consoleSections: {
+          start: document.getElementById("console-section-start"),
+          progress: document.getElementById("console-section-progress"),
+          results: document.getElementById("console-section-results"),
+          history: document.getElementById("console-section-history"),
+        },
+        overviewCards: document.getElementById("overview-cards"),
+        modelSelect: document.getElementById("model-select"),
+        saveModelButton: document.getElementById("save-model-button"),
+        refreshModelsButton: document.getElementById("refresh-models-button"),
+        testModelButton: document.getElementById("test-model-button"),
+        modelMessage: document.getElementById("model-message"),
+        apiTestResult: document.getElementById("api-test-result"),
+        modelList: document.getElementById("model-list"),
+        registryModelName: document.getElementById("registry-model-name"),
+        registryProviderSelect: document.getElementById("registry-provider-select"),
+        registryBaseUrl: document.getElementById("registry-base-url"),
+        registryApiEnvName: document.getElementById("registry-api-env-name"),
+        registryApiKey: document.getElementById("registry-api-key"),
+        registryStructuredSelect: document.getElementById("registry-structured-select"),
+        registryReasoningSelect: document.getElementById("registry-reasoning-select"),
+        registryEnabledSelect: document.getElementById("registry-enabled-select"),
+        newRegistryModelButton: document.getElementById("new-registry-model-button"),
+        saveRegistryModelButton: document.getElementById("save-registry-model-button"),
+        deleteRegistryModelButton: document.getElementById("delete-registry-model-button"),
+        saveRegistryKeyButton: document.getElementById("save-registry-key-button"),
+        clearRegistryKeyButton: document.getElementById("clear-registry-key-button"),
+        registryModelMessage: document.getElementById("registry-model-message"),
+        novelFile: document.getElementById("novel-file"),
+        novelDisplayName: document.getElementById("novel-display-name"),
+        runModeSelect: document.getElementById("run-mode-select"),
+        episodeModeSelect: document.getElementById("episode-mode-select"),
+        manualTargetWrapper: document.getElementById("manual-target-wrapper"),
+        manualTargetSelect: document.getElementById("manual-target-select"),
+        rerunRunSelect: document.getElementById("rerun-run-select"),
+        rerunNodeSelect: document.getElementById("rerun-node-select"),
+        operatorNotes: document.getElementById("operator-notes"),
+        uploadButton: document.getElementById("upload-button"),
+        runButton: document.getElementById("run-button"),
+        currentNovelInfo: document.getElementById("current-novel-info"),
+        currentRunInfo: document.getElementById("current-run-info"),
+        currentRunSummary: document.getElementById("current-run-summary"),
+        currentRunProgress: document.getElementById("current-run-progress"),
+        currentRunProgressBar: document.getElementById("current-run-progress-bar"),
+        runMessage: document.getElementById("run-message"),
+        flowGrid: document.getElementById("flow-grid"),
+        flowDetail: document.getElementById("flow-detail"),
+        agentMap: document.getElementById("agent-map"),
+        artifactList: document.getElementById("artifact-list"),
+        artifactMeta: document.getElementById("artifact-meta"),
+        artifactSummary: document.getElementById("artifact-summary"),
+        artifactDownloads: document.getElementById("artifact-downloads"),
+        artifactReadable: document.getElementById("artifact-readable"),
+        artifactContent: document.getElementById("artifact-content"),
+        runHistoryList: document.getElementById("run-history-list"),
+        runDetailSummary: document.getElementById("run-detail-summary"),
+        promptList: document.getElementById("prompt-list"),
+        promptMeta: document.getElementById("prompt-meta"),
+        promptEditor: document.getElementById("prompt-editor"),
+        savePromptButton: document.getElementById("save-prompt-button"),
+        reloadPromptButton: document.getElementById("reload-prompt-button"),
+        restorePromptButton: document.getElementById("restore-prompt-button"),
+        promptMessage: document.getElementById("prompt-message"),
+      };
+
+      function toDisplayText(value) {
+        if (value === null || value === undefined) return "";
+        if (Array.isArray(value)) {
+          return value.map((item) => toDisplayText(item)).filter(Boolean).join("；");
+        }
+        if (typeof value === "object") {
+          if (typeof value.message === "string" && value.message.trim()) return value.message.trim();
+          if (typeof value.detail === "string" && value.detail.trim()) return value.detail.trim();
+          if (value.detail !== undefined) return toDisplayText(value.detail);
+          if (Array.isArray(value.loc) && typeof value.msg === "string") {
+            const field = value.loc.slice(1).join(" / ");
+            return field ? `${field}：${value.msg}` : value.msg;
+          }
+          const entries = Object.entries(value)
+            .filter(([, itemValue]) => itemValue !== null && itemValue !== undefined && itemValue !== "")
+            .slice(0, 4)
+            .map(([key, itemValue]) => `${key}：${toDisplayText(itemValue)}`);
+          return entries.join("；");
+        }
+        return String(value);
+      }
+
+      function escapeHtml(value) {
+        return toDisplayText(value)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;");
+      }
+
+      function formatTime(value) {
+        if (!value) return "-";
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return value;
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, "0");
+        const d = String(date.getDate()).padStart(2, "0");
+        const h = String(date.getHours()).padStart(2, "0");
+        const min = String(date.getMinutes()).padStart(2, "0");
+        return `${y}-${m}-${d} ${h}:${min}`;
+      }
+
+      function prettyJson(value) {
+        return JSON.stringify(value, null, 2);
+      }
+
+      function displaySubgenre(value) {
+        return DISPLAY.subgenres[value] || value || "未识别";
+      }
+
+      function displayAudience(value) {
+        return DISPLAY.audiences[value] || value || "未识别";
+      }
+
+      function displayGoNoGo(value) {
+        return DISPLAY.goNoGo[value] || value || "待评估";
+      }
+
+      function displayProvider(value) {
+        return DISPLAY.providers[value] || value || "-";
+      }
+
+      function displayRunQualityLevel(value, qualityGatePassed = true) {
+        if (value === "production_run" && qualityGatePassed) return "正式生产";
+        if (value === "production_run" && !qualityGatePassed) return "正式生产未达标";
+        return "快速预览";
+      }
+
+      function displayFullTextStatus(value) {
+        if (value === "complete") return "全文完整处理";
+        if (value === "partial") return "部分处理";
+        return "未完成";
+      }
+
+      function displayGenerationMode(value) {
+        if (value === "model") return "真实模型生成";
+        if (value === "model_fallback_to_heuristic") return "模型失败后回退";
+        return "启发式生成";
+      }
+
+      function displayBooleanState(value, yesLabel = "是", noLabel = "否") {
+        return value ? yesLabel : noLabel;
+      }
+
+      function displayTokenCount(value) {
+        const number = Number(value || 0);
+        if (!Number.isFinite(number) || number <= 0) return "0";
+        return number.toLocaleString("zh-CN");
+      }
+
+      function formatDuration(ms) {
+        const value = Number(ms || 0);
+        if (!Number.isFinite(value) || value <= 0) return "未记录";
+        if (value < 1000) return `${value} ms`;
+        if (value < 60000) return `${(value / 1000).toFixed(1)} 秒`;
+        return `${(value / 60000).toFixed(1)} 分钟`;
+      }
+
+      function getCompletedFlowCount(snapshot, outputs) {
+        return buildFlowStatuses(snapshot, outputs).filter((item) => item.status === "completed").length;
+      }
+
+      function getTotalFlowCount() {
+        return DISPLAY.flowOrder.length;
+      }
+
+      function getTotalTokenUsage(snapshot) {
+        return (snapshot?.traces || []).reduce((sum, trace) => sum + Number(trace?.token_usage?.total_tokens || 0), 0);
+      }
+
+      function getLatestModelTrace(snapshot) {
+        const traces = snapshot?.traces || [];
+        for (let index = traces.length - 1; index >= 0; index -= 1) {
+          if (traces[index]?.actual_model_called) return traces[index];
+        }
+        return traces[traces.length - 1] || null;
+      }
+
+      function statusBadge(status) {
+        const key = status || "missing";
+        const label = DISPLAY.statuses[key] || key;
+        let cls = "";
+        if (key === "completed") cls = "ok";
+        if (key === "running") cls = "warn";
+        if (key === "failed") cls = "error";
+        return `<span class="badge ${cls}">${label}</span>`;
+      }
+
+      function summarizeList(items, limit = 4) {
+        if (!Array.isArray(items) || !items.length) return "暂无";
+        return items.slice(0, limit).map((item) => toDisplayText(item)).join("；");
+      }
+
+      function toSentenceList(items, limit = 4) {
+        if (!Array.isArray(items) || !items.length) return '<div class="kv-item">暂无</div>';
+        return items.slice(0, limit).map((item) => `<div class="kv-item">${escapeHtml(item)}</div>`).join("");
+      }
+
+      function calculateScriptMetrics(content) {
+        const scripts = content?.episode_scripts || [];
+        const scenes = scripts.flatMap((script) => script.scenes || []);
+        const dialogues = scenes.flatMap((scene) => scene.dialogue || []);
+        const dialogueChars = dialogues.map((line) => String(line.text || "").length);
+        const avgDialogue = dialogueChars.length
+          ? (dialogueChars.reduce((sum, value) => sum + value, 0) / dialogueChars.length).toFixed(1)
+          : "-";
+        const avgScenes = scripts.length ? (scenes.length / scripts.length).toFixed(1) : "-";
+        const exitHookRate = scenes.length
+          ? `${Math.round((scenes.filter((scene) => scene.exit_hook).length / scenes.length) * 100)}%`
+          : "-";
+        return { scripts: scripts.length, avgDialogue, avgScenes, exitHookRate };
+      }
+
+      function renderReadableSummary(summaryFields) {
+        if (!Array.isArray(summaryFields) || !summaryFields.length) {
+          els.artifactSummary.innerHTML = '<div class="summary-block">这个结果没有单独的摘要卡片，直接看下面整理后的正文即可。</div>';
+          return;
+        }
+        els.artifactSummary.innerHTML = summaryFields.map((field) => `
+          <div class="summary-block">
+            <div class="tiny">${escapeHtml(field.label || "")}</div>
+            <strong>${escapeHtml(field.value || "暂无")}</strong>
+          </div>
+        `).join("");
+      }
+
+      function renderDownloadOptions(downloads) {
+        if (!Array.isArray(downloads) || !downloads.length) {
+          els.artifactDownloads.innerHTML = '<div class="micro-note">当前产物暂未提供额外导出文件。</div>';
+          return;
+        }
+        els.artifactDownloads.innerHTML = downloads.map((item) => `
+          <a class="download-link" href="${escapeHtml(item.url)}" download="${escapeHtml(item.filename || "")}">
+            ${escapeHtml(item.label || "下载")}
+          </a>
+        `).join("");
+      }
+
+      function buildArtifactSummaryHtml(artifactName, content) {
+        if (!content || typeof content !== "object") {
+          return '<div class="summary-block">这个产物不是 JSON，直接展开下面的原始内容查看即可。</div>';
+        }
+
+        if (artifactName === "resolved_business_rules.json") {
+          return `
+            <div class="summary-block"><div class="tiny">当前题材</div><strong>${escapeHtml(content.chosen_subgenre || "-")}</strong></div>
+            <div class="summary-block"><div class="tiny">目标受众</div><strong>${escapeHtml(content.target_audience || "-")}</strong></div>
+            <div class="summary-block"><div class="tiny">生效集数</div><strong>${escapeHtml(content.effective_target_length || content.target_length || "-")}</strong></div>
+            <div class="summary-block"><div class="tiny">节奏模板</div><strong>${escapeHtml(content.season_template_id || "-")}</strong></div>
+          `;
+        }
+
+        if (artifactName === "project_evaluator.json") {
+          return `
+            <div class="summary-block"><div class="tiny">立项结论</div><strong>${escapeHtml(content.go_no_go || "-")}</strong><div class="tiny">${escapeHtml(content.recommendation || "无附加说明")}</div></div>
+            <div class="summary-block"><div class="tiny">推荐题材</div><strong>${escapeHtml(content.recommended_subgenre || "-")}</strong></div>
+            <div class="summary-block"><div class="tiny">推荐集数</div><strong>${escapeHtml(content.recommended_episode_count || "-")}</strong></div>
+            <div class="summary-block"><div class="tiny">关键评分</div><strong>AFS ${escapeHtml(content.adaptation_fit_score ?? "-")} / HPS ${escapeHtml(content.hit_potential_score ?? "-")}</strong></div>
+            <div class="summary-block" style="grid-column:1/-1"><div class="tiny">为什么这样判断</div>${toSentenceList(content.episode_count_reasoning, 5)}</div>
+          `;
+        }
+
+        if (artifactName === "commercial_adapter.json") {
+          const strategy = content.adaptation_strategy || {};
+          const plan = content.episode_count_plan || {};
+          return `
+            <div class="summary-block"><div class="tiny">改编方向</div><strong>${escapeHtml(strategy.short_drama_subgenre || "-")}</strong></div>
+            <div class="summary-block"><div class="tiny">关系引擎</div><strong>${escapeHtml(strategy.core_relationship_engine || "-")}</strong></div>
+            <div class="summary-block"><div class="tiny">推荐集数</div><strong>${escapeHtml(plan.recommended_episode_count || "-")}</strong></div>
+            <div class="summary-block"><div class="tiny">情绪循环</div><strong>${escapeHtml(summarizeList(strategy.primary_emotional_loop, 4))}</strong></div>
+            <div class="summary-block" style="grid-column:1/-1"><div class="tiny">前置爽点</div>${toSentenceList(strategy.frontloaded_payoffs, 5)}</div>
+            <div class="summary-block" style="grid-column:1/-1"><div class="tiny">变现节奏</div>${toSentenceList(strategy.monetization_beats, 4)}</div>
+            <div class="summary-block" style="grid-column:1/-1"><div class="tiny">保留内容 / 删减内容</div><div class="kv-item"><b>保留：</b>${escapeHtml(summarizeList(strategy.must_keep_elements, 4))}</div><div class="kv-item"><b>删减：</b>${escapeHtml(summarizeList(strategy.must_cut_elements, 4))}</div></div>
+          `;
+        }
+
+        if (artifactName === "episode_planner.json") {
+          const cards = content.episode_cards || [];
+          const firstFive = cards.slice(0, 5);
+          const firstTen = cards.slice(0, 10);
+          const firstThirty = cards.slice(0, Math.min(30, cards.length));
+          const earlyPayoff = firstFive.some((card) => (card.planning_flags || []).includes("early_payoff")) ? "已出现" : "未出现";
+          const strongTurn = firstTen.some((card) => (card.planning_flags || []).includes("major_reversal") || (card.planning_flags || []).includes("strong_reveal")) ? "已出现" : "未出现";
+          const paywallCount = firstThirty.filter((card) => card.paywall_candidate).length;
+          return `
+            <div class="summary-block"><div class="tiny">分集总数</div><strong>${escapeHtml(cards.length || "-")}</strong></div>
+            <div class="summary-block"><div class="tiny">前 5 集爽点</div><strong>${escapeHtml(earlyPayoff)}</strong></div>
+            <div class="summary-block"><div class="tiny">前 10 集强反转</div><strong>${escapeHtml(strongTurn)}</strong></div>
+            <div class="summary-block"><div class="tiny">前 30 集付费点</div><strong>${escapeHtml(paywallCount)}</strong></div>
+            <div class="summary-block" style="grid-column:1/-1"><div class="tiny">开局 3 集重点</div>${toSentenceList(cards.slice(0, 3).map((card) => `第 ${card.episode_no} 集：${card.objective}`), 3)}</div>
+          `;
+        }
+
+        if (artifactName === "script_writer.json") {
+          const metrics = calculateScriptMetrics(content);
+          const firstScript = (content.episode_scripts || [])[0] || {};
+          return `
+            <div class="summary-block"><div class="tiny">前 10 集剧本</div><strong>${escapeHtml(metrics.scripts)}</strong></div>
+            <div class="summary-block"><div class="tiny">平均每集场次</div><strong>${escapeHtml(metrics.avgScenes)}</strong></div>
+            <div class="summary-block"><div class="tiny">平均台词长度</div><strong>${escapeHtml(metrics.avgDialogue)}</strong></div>
+            <div class="summary-block"><div class="tiny">场尾钩子覆盖率</div><strong>${escapeHtml(metrics.exitHookRate)}</strong></div>
+            <div class="summary-block" style="grid-column:1/-1"><div class="tiny">第一集开场</div><div class="kv-item">${escapeHtml(firstScript.opening_hook || "暂无")}</div></div>
+          `;
+        }
+
+        if (artifactName === "qa_growth.json") {
+          const report = content.quality_report || {};
+          const growth = content.growth_package || {};
+          return `
+            <div class="summary-block"><div class="tiny">总分</div><strong>${escapeHtml(report.overall_score ?? "-")}</strong></div>
+            <div class="summary-block"><div class="tiny">节奏分</div><strong>${escapeHtml(report.pacing_score ?? "-")}</strong></div>
+            <div class="summary-block"><div class="tiny">钩子密度</div><strong>${escapeHtml(report.hook_density_score ?? "-")}</strong></div>
+            <div class="summary-block"><div class="tiny">变现准备度</div><strong>${escapeHtml(report.monetization_readiness_score ?? "-")}</strong></div>
+            <div class="summary-block" style="grid-column:1/-1"><div class="tiny">主要问题</div>${toSentenceList(report.issues, 4)}</div>
+            <div class="summary-block" style="grid-column:1/-1"><div class="tiny">修复建议</div>${toSentenceList(report.fixes, 4)}</div>
+            <div class="summary-block" style="grid-column:1/-1"><div class="tiny">优先推荐查看的集数</div><div class="kv-item">${escapeHtml(summarizeList(growth.recommended_episodes, 6))}</div></div>
+          `;
+        }
+
+        if (artifactName === "novel_ingest.json") {
+          const manifest = content.manifest || {};
+          return `
+            <div class="summary-block"><div class="tiny">小说标题</div><strong>${escapeHtml(manifest.title || "-")}</strong></div>
+            <div class="summary-block"><div class="tiny">章节数</div><strong>${escapeHtml(manifest.total_chapters || "-")}</strong></div>
+            <div class="summary-block"><div class="tiny">候选题材</div><strong>${escapeHtml(summarizeList(manifest.genre_candidates, 3))}</strong></div>
+            <div class="summary-block"><div class="tiny">主角候选</div><strong>${escapeHtml(summarizeList(manifest.protagonist_candidates, 3))}</strong></div>
+          `;
+        }
+
+        if (artifactName === "ip_decomposer.json") {
+          const roster = content.character_roster?.characters || [];
+          const events = content.event_table?.events || [];
+          const hooks = content.hook_table?.hooks || [];
+          return `
+            <div class="summary-block"><div class="tiny">人物数量</div><strong>${escapeHtml(roster.length || "-")}</strong></div>
+            <div class="summary-block"><div class="tiny">事件数量</div><strong>${escapeHtml(events.length || "-")}</strong></div>
+            <div class="summary-block"><div class="tiny">钩子数量</div><strong>${escapeHtml(hooks.length || "-")}</strong></div>
+            <div class="summary-block"><div class="tiny">主要角色</div><strong>${escapeHtml(summarizeList(roster.map((item) => item.name), 4))}</strong></div>
+          `;
+        }
+
+        return '<div class="summary-block">这个产物暂时没有专门整理版，请展开下面原始内容查看。</div>';
+      }
+
+      function switchConsoleSection(sectionName) {
+        state.consoleSection = sectionName;
+        els.consoleSectionButtons.forEach((button) => {
+          button.classList.toggle("active", button.dataset.consoleSection === sectionName);
+        });
+        Object.entries(els.consoleSections).forEach(([key, section]) => {
+          section.classList.toggle("hidden", key !== sectionName);
+        });
+      }
+
+      async function api(path, options = {}) {
+        const response = await fetch(path, options);
+        const type = response.headers.get("content-type") || "";
+        const payload = type.includes("application/json") ? await response.json() : await response.text();
+        if (!response.ok) {
+          const message = toDisplayText(typeof payload === "string" ? payload : payload?.detail ?? payload?.message ?? payload);
+          throw new Error(message || "请求失败");
+        }
+        return payload;
+      }
+
+      function getCurrentModel() {
+        return state.models.find((item) => item.is_current_default) || null;
+      }
+
+      function getModelByName(modelName) {
+        return state.models.find((item) => item.model_name === modelName) || null;
+      }
+
+      function applyProviderDefaults(force = false) {
+        const defaults = MODEL_PROVIDER_DEFAULTS[els.registryProviderSelect.value];
+        if (!defaults) return;
+        if (force || !els.registryBaseUrl.value.trim()) {
+          els.registryBaseUrl.value = defaults.base_url;
+        }
+        if (force || !els.registryApiEnvName.value.trim()) {
+          els.registryApiEnvName.value = defaults.api_key_env_name;
+        }
+      }
+
+      function populateModelForm(model) {
+        if (!model) return;
+        els.registryModelName.value = model.model_name || "";
+        els.registryProviderSelect.value = model.provider || "anthropic";
+        els.registryBaseUrl.value = model.base_url || "";
+        els.registryApiEnvName.value = model.api_key_env_name || "";
+        els.registryApiKey.value = "";
+        els.registryStructuredSelect.value = String(Boolean(model.supports_structured_output));
+        els.registryReasoningSelect.value = String(Boolean(model.supports_reasoning));
+        els.registryEnabledSelect.value = String(Boolean(model.is_enabled));
+      }
+
+      function resetModelForm() {
+        els.registryModelName.value = "";
+        els.registryProviderSelect.value = "anthropic";
+        els.registryBaseUrl.value = "";
+        els.registryApiEnvName.value = "";
+        els.registryApiKey.value = "";
+        els.registryStructuredSelect.value = "true";
+        els.registryReasoningSelect.value = "true";
+        els.registryEnabledSelect.value = "true";
+        applyProviderDefaults(true);
+      }
+
+      function readModelForm() {
+        const model_name = els.registryModelName.value.trim();
+        const provider = els.registryProviderSelect.value.trim();
+        const base_url = els.registryBaseUrl.value.trim();
+        const api_key_env_name = els.registryApiEnvName.value.trim();
+        if (!model_name || !provider || !base_url || !api_key_env_name) {
+          throw new Error("请先把模型名称、供应商、接口地址和 API key 环境变量名填完整。");
+        }
+        return {
+          model_name,
+          provider,
+          base_url,
+          api_key_env_name,
+          supports_structured_output: els.registryStructuredSelect.value === "true",
+          supports_reasoning: els.registryReasoningSelect.value === "true",
+          is_enabled: els.registryEnabledSelect.value === "true",
+        };
+      }
+
+      function getTargetLengthPayload() {
+        return els.episodeModeSelect.value === "manual" ? Number(els.manualTargetSelect.value) : "auto";
+      }
+
+      function renderOverviewLegacy() {
+        const model = getCurrentModel();
+        const run = state.selectedRunSnapshot?.run || null;
+        const evaluator = state.selectedRunArtifacts["project_evaluator.json"] || null;
+        const adapter = state.selectedRunArtifacts["commercial_adapter.json"] || null;
+        const items = [
+          {
+            label: "当前默认模型",
+            value: model?.model_name || "未读取",
+            sub: model ? `${displayProvider(model.provider)} / 密钥 ${model.api_key_configured ? "已配置" : "未配置"}` : "等待加载",
+          },
+          {
+            label: "当前选中 run",
+            value: run?.run_id || "未选择",
+            sub: run ? `${DISPLAY.runModes[run.run_mode] || run.run_mode} / ${DISPLAY.statuses[run.status] || run.status}` : "请在运行记录区选择",
+          },
+          {
+            label: "推荐题材",
+            value: displaySubgenre(evaluator?.recommended_subgenre || adapter?.adaptation_strategy?.short_drama_subgenre),
+            sub: evaluator ? `适改分 ${evaluator.adaptation_fit_score} / 爆款潜力 ${evaluator.hit_potential_score}` : "等待立项评估产物",
+          },
+          {
+            label: "推荐集数",
+            value: evaluator?.recommended_episode_count || run?.recommended_episode_count || "-",
+            sub: run ? `当前生效集数：${run.target_length}` : "等待运行后生成",
+          },
+        ];
+        els.overviewCards.innerHTML = items.map((item) => `
+          <div class="overview-card">
+            <div class="tiny">${escapeHtml(item.label)}</div>
+            <div class="value">${escapeHtml(item.value)}</div>
+            <div class="tiny">${escapeHtml(item.sub)}</div>
+          </div>
+        `).join("");
+      }
+
+      function renderOverview() {
+        const model = getCurrentModel();
+        const run = state.selectedRunSnapshot?.run || null;
+        const evaluator = state.selectedRunArtifacts["project_evaluator.json"] || null;
+        const adapter = state.selectedRunArtifacts["commercial_adapter.json"] || null;
+        const latestTrace = getLatestModelTrace(state.selectedRunSnapshot);
+        const completed = getCompletedFlowCount(state.selectedRunSnapshot, state.selectedRunOutputs);
+        const total = getTotalFlowCount();
+        const items = [
+          {
+            label: "当前默认模型",
+            value: model?.model_name || "未读取",
+            sub: model ? `${displayProvider(model.provider)} / 密钥 ${model.api_key_configured ? "已配置" : "未配置"}` : "等待加载",
+          },
+          {
+            label: "当前选中运行",
+            value: run?.run_id || "未选择",
+            sub: run ? `${DISPLAY.runModes[run.run_mode] || run.run_mode} / ${DISPLAY.statuses[run.status] || run.status}` : "请在运行记录区选择",
+          },
+          {
+            label: "运行真实性",
+            value: run ? displayRunQualityLevel(run.run_quality_level, run.quality_gate_passed) : "待运行",
+            sub: run
+              ? `真实调模 ${displayBooleanState(run.actual_model_called, "是", "否")} / 全文处理 ${displayFullTextStatus(run.full_text_processing_status)}`
+              : "运行后会显示是真跑还是快速预览",
+          },
+          {
+            label: "当前进度",
+            value: run ? `${completed}/${total}` : "未开始",
+            sub: run ? `${DISPLAY.nodes[run.current_node] || run.current_node || "等待开始"} / ${DISPLAY.statuses[run.status] || run.status}` : "暂无运行",
+          },
+          {
+            label: "推荐题材",
+            value: displaySubgenre(evaluator?.recommended_subgenre || adapter?.adaptation_strategy?.short_drama_subgenre),
+            sub: evaluator ? `适改分 ${evaluator.adaptation_fit_score} / 爆款潜力 ${evaluator.hit_potential_score}` : "等待立项评估产物",
+          },
+          {
+            label: "实际模型调用",
+            value: latestTrace?.actual_model_id || "尚未真实调用",
+            sub: latestTrace
+              ? `${displayGenerationMode(latestTrace.generation_mode)} / Token ${displayTokenCount(latestTrace.token_usage?.total_tokens)}`
+              : "当前还没有真实模型调用记录",
+          },
+        ];
+        els.overviewCards.innerHTML = items.map((item) => `
+          <div class="overview-card">
+            <div class="tiny">${escapeHtml(item.label)}</div>
+            <div class="value">${escapeHtml(item.value)}</div>
+            <div class="tiny">${escapeHtml(item.sub)}</div>
+          </div>
+        `).join("");
+      }
+
+      function renderModels() {
+        els.modelSelect.innerHTML = state.models.map((model) => `
+          <option value="${escapeHtml(model.model_name)}" ${model.is_current_default ? "selected" : ""}>
+            ${escapeHtml(model.model_name)}${model.api_key_configured ? "" : "（未配置密钥）"}
+          </option>
+        `).join("");
+        els.modelList.innerHTML = state.models.map((model) => `
+          <div class="list-card ${model.is_current_default ? "active" : ""}" data-model-name="${escapeHtml(model.model_name)}">
+            <div style="display:flex;justify-content:space-between;gap:12px;align-items:center">
+              <strong>${escapeHtml(model.model_name)}</strong>
+              ${model.is_current_default ? '<span class="badge ok">当前默认</span>' : ""}
+            </div>
+            <div class="tiny" style="margin-top:8px">供应商：${escapeHtml(displayProvider(model.provider))}</div>
+            <div class="tiny">密钥状态：${model.api_key_configured ? '<span class="ok">已配置</span>' : '<span class="error">未配置</span>'}</div>
+            <div class="tiny">结构化输出：${model.supports_structured_output ? "支持" : "不支持"}</div>
+            <div class="tiny">推理能力：${model.supports_reasoning ? "支持" : "不支持"}</div>
+            <div class="tiny">点击此卡片可载入下方“模型注册表管理”表单。</div>
+          </div>
+        `).join("");
+        els.modelList.querySelectorAll("[data-model-name]").forEach((card) => {
+          card.addEventListener("click", () => {
+            const model = getModelByName(card.dataset.modelName);
+            populateModelForm(model);
+            els.registryModelMessage.textContent = `已载入模型项：${card.dataset.modelName}`;
+          });
+        });
+      }
+
+      function renderApiTestResult(payload) {
+        if (!payload) {
+          els.apiTestResult.innerHTML = '<div class="kv-item">点击“测试当前接口是否调通”后，这里会显示详细结果。</div>';
+          return;
+        }
+        const localRows = (payload.local_api_checks || []).map((item) => `
+          <div class="kv-item">
+            <b>${escapeHtml(item.name)}</b>：
+            ${item.success ? '<span class="ok">已通过</span>' : '<span class="error">未通过</span>'}
+            <div class="tiny">${escapeHtml(item.detail || "")}</div>
+          </div>
+        `).join("");
+        els.apiTestResult.innerHTML = `
+          <div class="kv-item"><b>测试模型</b> ${escapeHtml(payload.tested_model_name || "-")}</div>
+          <div class="kv-item"><b>供应商</b> ${escapeHtml(displayProvider(payload.provider))}</div>
+          <div class="kv-item"><b>接口地址</b> ${escapeHtml(payload.base_url || "-")}</div>
+          <div class="kv-item"><b>密钥状态</b> ${payload.api_key_configured ? '<span class="ok">已配置</span>' : '<span class="error">未配置</span>'}</div>
+          <div class="kv-item"><b>总体结果</b> ${payload.success ? '<span class="ok">已调通</span>' : '<span class="error">未调通</span>'}</div>
+          ${localRows}
+          <div class="kv-item">
+            <b>${escapeHtml(payload.provider_api_check?.name || "模型接口联通")}</b>：
+            ${payload.provider_api_check?.success ? '<span class="ok">已通过</span>' : '<span class="error">未通过</span>'}
+            <div class="tiny">${escapeHtml(payload.provider_api_check?.detail || "")}</div>
+          </div>
+        `;
+      }
+
+      async function testCurrentApiConnectivity() {
+        const modelName = els.modelSelect.value || "";
+        els.testModelButton.disabled = true;
+        els.modelMessage.textContent = "正在测试当前接口联通情况...";
+        try {
+          const payload = await api("/settings/models/test", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ model_name: modelName || null }),
+          });
+          renderApiTestResult(payload);
+          els.modelMessage.textContent = payload.message || "接口联通测试完成。";
+        } catch (error) {
+          renderApiTestResult({
+            tested_model_name: modelName || "-",
+            provider: "",
+            base_url: "",
+            api_key_configured: false,
+            local_api_checks: [],
+            provider_api_check: { name: "模型接口联通", success: false, detail: error.message || "测试失败" },
+            success: false,
+          });
+          els.modelMessage.textContent = error.message;
+        } finally {
+          els.testModelButton.disabled = false;
+        }
+      }
+
+      async function loadModels() {
+        const payload = await api("/settings/models");
+        state.models = payload.models || [];
+        renderModels();
+        const currentFormModel = getModelByName(els.registryModelName.value.trim());
+        if (currentFormModel) {
+          populateModelForm(currentFormModel);
+        } else {
+          populateModelForm(getCurrentModel() || state.models[0] || null);
+        }
+        renderOverview();
+      }
+
+      async function saveRegistryModel() {
+        const payloadBody = readModelForm();
+        els.registryModelMessage.textContent = "正在保存模型项...";
+        els.saveRegistryModelButton.disabled = true;
+        try {
+          const payload = await api("/settings/models/register", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payloadBody),
+          });
+          els.registryModelMessage.textContent = payload.message || `已保存模型项：${payloadBody.model_name}`;
+          await loadModels();
+          populateModelForm(getModelByName(payloadBody.model_name) || payload.model);
+        } catch (error) {
+          els.registryModelMessage.textContent = error.message;
+        } finally {
+          els.saveRegistryModelButton.disabled = false;
+        }
+      }
+
+      async function deleteRegistryModel() {
+        const modelName = els.registryModelName.value.trim();
+        if (!modelName) {
+          els.registryModelMessage.textContent = "请先载入或填写要删除的模型名称。";
+          return;
+        }
+        const confirmed = window.confirm(`确定要删除模型项 ${modelName} 吗？`);
+        if (!confirmed) return;
+        els.deleteRegistryModelButton.disabled = true;
+        els.registryModelMessage.textContent = "正在删除模型项...";
+        try {
+          const payload = await api(`/settings/models/${encodeURIComponent(modelName)}`, {
+            method: "DELETE",
+          });
+          els.registryModelMessage.textContent = payload.message || `已删除模型项：${modelName}`;
+          await loadModels();
+          resetModelForm();
+        } catch (error) {
+          els.registryModelMessage.textContent = error.message;
+        } finally {
+          els.deleteRegistryModelButton.disabled = false;
+        }
+      }
+
+      async function saveRegistryApiKey() {
+        const modelName = els.registryModelName.value.trim();
+        const apiKey = els.registryApiKey.value.trim();
+        if (!modelName) {
+          els.registryModelMessage.textContent = "请先选中一个模型项。";
+          return;
+        }
+        if (!apiKey) {
+          els.registryModelMessage.textContent = "请先填入要保存的 API key。";
+          return;
+        }
+        els.saveRegistryKeyButton.disabled = true;
+        els.registryModelMessage.textContent = "正在保存 API key...";
+        try {
+          const payload = await api("/settings/models/credential", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ model_name: modelName, api_key: apiKey }),
+          });
+          els.registryApiKey.value = "";
+          els.registryModelMessage.textContent = payload.message || `已保存 ${modelName} 的 API key。`;
+          await loadModels();
+        } catch (error) {
+          els.registryModelMessage.textContent = error.message;
+        } finally {
+          els.saveRegistryKeyButton.disabled = false;
+        }
+      }
+
+      async function clearRegistryApiKey() {
+        const modelName = els.registryModelName.value.trim();
+        if (!modelName) {
+          els.registryModelMessage.textContent = "请先选中一个模型项。";
+          return;
+        }
+        const confirmed = window.confirm(`确定清除 ${modelName} 在本应用中保存的 API key 吗？`);
+        if (!confirmed) return;
+        els.clearRegistryKeyButton.disabled = true;
+        els.registryModelMessage.textContent = "正在清除 API key...";
+        try {
+          const payload = await api(`/settings/models/${encodeURIComponent(modelName)}/credential`, {
+            method: "DELETE",
+          });
+          els.registryApiKey.value = "";
+          els.registryModelMessage.textContent = payload.message || `已清除 ${modelName} 的 API key。`;
+          await loadModels();
+        } catch (error) {
+          els.registryModelMessage.textContent = error.message;
+        } finally {
+          els.clearRegistryKeyButton.disabled = false;
+        }
+      }
+
+      function renderAgentMap() {
+        els.agentMap.innerHTML = Object.entries(DISPLAY.nodes)
+          .filter(([key]) => key !== "orchestrator")
+          .map(([key, value]) => `
+            <div class="list-card">
+              <strong>${escapeHtml(value)}</strong>
+              <div class="tiny" style="margin-top:8px">${escapeHtml(key)}</div>
+            </div>
+          `)
+          .join("");
+        els.rerunNodeSelect.innerHTML = DISPLAY.rerunNodes
+          .map((nodeName) => `<option value="${escapeHtml(nodeName)}">${escapeHtml(DISPLAY.nodes[nodeName])}</option>`)
+          .join("");
+      }
+
+      async function uploadNovel() {
+        const file = els.novelFile.files?.[0];
+        if (!file) {
+          els.runMessage.textContent = "请先选择要上传的小说文件。";
+          return;
+        }
+        const form = new FormData();
+        form.append("file", file);
+        els.uploadButton.disabled = true;
+        els.runMessage.textContent = "正在上传小说...";
+        try {
+          const payload = await api("/novels/upload", { method: "POST", body: form });
+          state.uploadedNovel = payload;
+          els.novelDisplayName.value = els.novelDisplayName.value || payload.filename;
+          els.currentNovelInfo.textContent = `${payload.filename} / ${payload.novel_id}`;
+          els.runMessage.textContent = "上传成功，可以开始运行。";
+        } finally {
+          els.uploadButton.disabled = false;
+        }
+      }
+
+      function updateRunModeUI() {
+        const rerun = els.runModeSelect.value === "rerun";
+        els.rerunRunSelect.disabled = !rerun;
+        els.rerunNodeSelect.disabled = !rerun;
+        els.novelFile.disabled = rerun;
+      }
+
+      async function loadRunHistory() {
+        const payload = await api("/runs/history");
+        state.runHistory = payload.runs || [];
+        renderRunHistory();
+        renderOverview();
+      }
+
+      function renderRunHistory() {
+        els.runHistoryList.innerHTML = state.runHistory.length
+          ? state.runHistory.map((run) => `
+              <div class="list-card ${state.selectedRunId === run.run_id ? "active" : ""}" data-run-id="${run.run_id}">
+                <div style="display:flex;justify-content:space-between;gap:12px;align-items:center">
+                  <strong>${escapeHtml(run.display_title)}</strong>
+                  <div style="display:flex;gap:8px;align-items:center">
+                    ${statusBadge(run.status)}
+                    <button
+                      type="button"
+                      class="inline-danger-button"
+                      data-delete-run="${run.run_id}"
+                    >删除本条</button>
+                  </div>
+                </div>
+                <div class="tiny" style="margin-top:8px">运行编号：${escapeHtml(run.run_id)}</div>
+                <div class="tiny">请求模式：${escapeHtml(DISPLAY.runModes[run.run_mode] || run.run_mode)}</div>
+                <div class="tiny">实际级别：${escapeHtml(displayRunQualityLevel(run.run_quality_level, run.quality_gate_passed))}</div>
+                <div class="tiny">模型：${escapeHtml(run.selected_model_name || "-")} / 真实调模：${escapeHtml(displayBooleanState(run.actual_model_called, "是", "否"))}</div>
+                <div class="tiny">全文处理：${escapeHtml(displayFullTextStatus(run.full_text_processing_status))}</div>
+                <div class="tiny">题材：${escapeHtml(displaySubgenre(run.subgenre))} / 集数：${escapeHtml(run.episode_count || "-")}</div>
+                <div class="tiny">适改分 / 爆款潜力：${escapeHtml(run.adaptation_fit_score ?? "-")} / ${escapeHtml(run.hit_potential_score ?? "-")}</div>
+                <div class="tiny">当前阶段：${escapeHtml(DISPLAY.nodes[run.current_stage] || run.current_stage || "-")}</div>
+                <div class="tiny">时间：${escapeHtml(formatTime(run.created_at))}</div>
+                ${run.quality_gate_message ? `<div class="tiny ${run.quality_gate_passed ? "ok" : "error"}">说明：${escapeHtml(run.quality_gate_message)}</div>` : ""}
+              </div>
+            `).join("")
+          : '<div class="list-card">还没有历史运行记录。</div>';
+
+        els.rerunRunSelect.innerHTML = '<option value="">请选择历史 run</option>' + state.runHistory
+          .map((run) => `<option value="${escapeHtml(run.run_id)}" ${state.selectedRunId === run.run_id ? "selected" : ""}>${escapeHtml(run.display_title)} / ${escapeHtml(run.run_id)}</option>`)
+          .join("");
+
+        els.runHistoryList.querySelectorAll("[data-run-id]").forEach((card) => {
+          card.addEventListener("click", () => {
+            switchConsoleSection("history");
+            selectRun(card.dataset.runId);
+          });
+        });
+        els.runHistoryList.querySelectorAll("[data-delete-run]").forEach((button) => {
+          button.addEventListener("click", async (event) => {
+            event.stopPropagation();
+            await deleteRunRecord(button.dataset.deleteRun);
+          });
+        });
+      }
+
+      function resetRunPanels() {
+        stopRunPolling();
+        state.selectedRunId = null;
+        state.selectedRunSnapshot = null;
+        state.selectedRunOutputs = [];
+        state.selectedRunArtifacts = {};
+        state.selectedReadableArtifacts = {};
+        state.selectedNode = null;
+        renderFlow(null, []);
+        renderArtifacts([]);
+        renderRunSummary(null);
+        renderOverview();
+        els.currentRunInfo.textContent = "未开始";
+        els.currentRunSummary.textContent = "等待运行";
+        els.currentRunProgress.innerHTML = '<div class="kv-item">当前还没有运行中的进度信息。</div>';
+        els.currentRunProgressBar.style.width = "0%";
+        els.artifactMeta.innerHTML = '<div class="kv-item">请先点击一个 artifact。</div>';
+        els.artifactSummary.innerHTML = '<div class="summary-block">这里会显示整理后的关键摘要，方便普通人员先看结论。</div>';
+        els.artifactDownloads.innerHTML = '<div class="micro-note">当前没有可导出的结果文件。</div>';
+        els.artifactReadable.innerHTML = '<div class="kv-item">这里会直接显示整理后的中文结果、方案稿、大纲或剧本文档。</div>';
+        els.artifactContent.textContent = "";
+      }
+
+      function stopRunPolling() {
+        if (state.runPollTimer) {
+          clearTimeout(state.runPollTimer);
+          state.runPollTimer = null;
+        }
+      }
+
+      function scheduleRunPolling() {
+        stopRunPolling();
+        const run = state.selectedRunSnapshot?.run;
+        if (!run || run.status !== "running" || !state.selectedRunId) return;
+        state.runPollTimer = setTimeout(async () => {
+          try {
+            const snapshot = await api(`/runs/${state.selectedRunId}`);
+            const outputsPayload = await api(`/runs/${state.selectedRunId}/outputs`);
+            state.selectedRunSnapshot = snapshot;
+            state.selectedRunOutputs = outputsPayload.outputs || [];
+            renderRunHistory();
+            renderFlow(state.selectedRunSnapshot, state.selectedRunOutputs);
+            renderArtifacts(state.selectedRunOutputs);
+            renderRunSummary(state.selectedRunSnapshot);
+            renderOverview();
+          } catch (error) {
+            els.runMessage.textContent = error.message || "自动刷新运行进度失败";
+          } finally {
+            scheduleRunPolling();
+          }
+        }, 4000);
+      }
+
+      async function deleteRunRecord(runId) {
+        if (!runId) return;
+        const confirmed = window.confirm(`确定删除这条运行记录吗？\n\n${runId}\n\n删除后，该 run 的产物、trace 和导出文件也会一起清除。`);
+        if (!confirmed) return;
+        els.runMessage.textContent = "正在删除运行记录...";
+        try {
+          const payload = await api(`/runs/${runId}`, { method: "DELETE" });
+          state.runHistory = state.runHistory.filter((item) => item.run_id !== runId);
+          const deletedSelected = state.selectedRunId === runId;
+          renderRunHistory();
+          if (deletedSelected) {
+            if (state.runHistory[0]) {
+              await selectRun(state.runHistory[0].run_id);
+            } else {
+              resetRunPanels();
+            }
+          } else {
+            renderOverview();
+          }
+          els.runMessage.textContent = payload.message || `已删除运行记录：${runId}`;
+        } catch (error) {
+          els.runMessage.textContent = error.message || "删除失败";
+        }
+      }
+
+      function buildFlowStatuses(snapshot, outputs) {
+        const traceMap = new Map((snapshot?.traces || []).map((trace) => [trace.node_name, trace]));
+        const artifactNames = new Set((outputs || []).map((item) => item.artifact_name));
+        return DISPLAY.flowOrder.map((nodeName) => {
+          if (nodeName === "rules_resolver") {
+            return { nodeName, status: artifactNames.has("resolved_business_rules.json") ? "completed" : "missing", trace: null };
+          }
+          const trace = traceMap.get(nodeName) || null;
+          return { nodeName, status: trace?.status || (snapshot?.run?.current_node === nodeName ? "running" : "missing"), trace };
+        });
+      }
+
+      function renderFlow(snapshot, outputs) {
+        const statuses = buildFlowStatuses(snapshot, outputs);
+        if (!state.selectedNode) state.selectedNode = DISPLAY.flowOrder[0];
+        els.flowGrid.innerHTML = statuses.map(({ nodeName, status }) => `
+          <div class="flow-card ${state.selectedNode === nodeName ? "active" : ""}" data-node="${nodeName}">
+            <div style="display:flex;justify-content:space-between;gap:12px;align-items:center">
+              <strong>${escapeHtml(DISPLAY.nodes[nodeName])}</strong>
+              ${statusBadge(status)}
+            </div>
+            <div class="tiny" style="margin-top:8px">${escapeHtml(DISPLAY.nodeDescriptions[nodeName] || "")}</div>
+          </div>
+        `).join("");
+        els.flowGrid.querySelectorAll("[data-node]").forEach((card) => {
+          card.addEventListener("click", () => {
+            state.selectedNode = card.dataset.node;
+            renderFlow(snapshot, outputs);
+            renderFlowDetail(snapshot, outputs);
+          });
+        });
+        renderFlowDetail(snapshot, outputs);
+      }
+
+      function renderFlowDetail(snapshot, outputs) {
+        if (!snapshot) {
+          els.flowDetail.innerHTML = '<div class="kv-item">请先选择或运行一个 run。</div>';
+          return;
+        }
+        const nodeName = state.selectedNode || DISPLAY.flowOrder[0];
+        const trace = (snapshot.traces || []).find((item) => item.node_name === nodeName) || null;
+        const artifactMap = {
+          novel_ingest: "novel_ingest.json",
+          ip_decomposer: "ip_decomposer.json",
+          story_sanitizer: "sanitized_story_control.json",
+          rules_resolver: "resolved_business_rules.json",
+          project_evaluator: "project_evaluator.json",
+          commercial_adapter: "commercial_adapter.json",
+          episode_planner: "episode_planner.json",
+          script_writer: "script_writer.json",
+          qa_growth: "qa_growth.json",
+        };
+        const artifactName = artifactMap[nodeName];
+        const hasArtifact = (outputs || []).some((item) => item.artifact_name === artifactName);
+        els.flowDetail.innerHTML = `
+          <div class="kv-item"><b>中文名称</b> ${escapeHtml(DISPLAY.nodes[nodeName])}</div>
+          <div class="kv-item"><b>技术名称</b> ${escapeHtml(nodeName)}</div>
+          <div class="kv-item"><b>当前状态</b> ${statusBadge(trace?.status || (hasArtifact ? "completed" : "missing"))}</div>
+          <div class="kv-item"><b>节点说明</b> ${escapeHtml(DISPLAY.nodeDescriptions[nodeName] || "暂无说明")}</div>
+          <div class="kv-item"><b>选中的模型名</b> ${escapeHtml(trace?.selected_model_name || snapshot.run.selected_model_name || "-")}</div>
+          <div class="kv-item"><b>是否真实调用模型</b> ${escapeHtml(displayBooleanState(trace?.actual_model_called, "是", "否"))}</div>
+          <div class="kv-item"><b>实际调用模型</b> ${escapeHtml(trace?.actual_model_id || "-")}</div>
+          <div class="kv-item"><b>生成方式</b> ${escapeHtml(displayGenerationMode(trace?.generation_mode || "heuristic"))}</div>
+          <div class="kv-item"><b>Token 用量</b> ${escapeHtml(trace?.token_usage?.total_tokens ?? 0)}</div>
+          <div class="kv-item"><b>是否发生回退</b> ${escapeHtml(displayBooleanState(trace?.fallback_occurred, "是", "否"))}</div>
+          <div class="kv-item"><b>处理范围</b> ${escapeHtml(trace?.processing_scope || "-")}</div>
+          <div class="kv-item"><b>全文处理状态</b> ${escapeHtml(displayFullTextStatus(trace?.full_text_processing_status || "not_completed"))}</div>
+          <div class="kv-item"><b>耗时</b> ${trace ? `${trace.duration_ms} ms` : "-"}</div>
+          <div class="kv-item"><b>重试次数</b> ${trace?.retry_count ?? "-"}</div>
+          <div class="kv-item"><b>产物</b> ${hasArtifact ? escapeHtml(artifactName) : "尚未生成"}</div>
+          <div class="kv-item"><b>错误信息</b> ${escapeHtml(trace?.error_message || "无")}</div>
+        `;
+      }
+
+      function renderArtifacts(outputs) {
+        const order = [
+          "resolved_business_rules.json",
+          "project_evaluator.json",
+          "initial_global_story_control.json",
+          "chapter_chunk_index.json",
+          "chunk_extractions.json",
+          "global_story_control.json",
+          "character_bible.json",
+          "plot_timeline.json",
+          "full_text_readiness_report.json",
+          "sanitized_story_control.json",
+          "sanitized_character_bible.json",
+          "sanitized_plot_timeline.json",
+          "reveal_plan.json",
+          "commercial_adapter.json",
+          "episode_planner.json",
+          "script_writer.json",
+          "qa_growth.json",
+          "run_summary.md",
+          "novel_ingest.json",
+          "ip_decomposer.json",
+        ];
+        const map = new Map((outputs || []).map((item) => [item.artifact_name, item]));
+        const items = order.map((name) => map.get(name)).filter(Boolean);
+        els.artifactList.innerHTML = items.length
+          ? items.map((item) => `
+              <div class="list-card" data-artifact="${item.artifact_name}">
+                <div style="display:flex;justify-content:space-between;gap:12px;align-items:center">
+                  <strong>${escapeHtml(DISPLAY.artifacts[item.artifact_name] || item.artifact_name)}</strong>
+                  <span class="badge ok">已生成</span>
+                </div>
+                <div class="tiny" style="margin-top:8px">默认查看：整理后的中文结果</div>
+                <div class="tiny">可用操作：在线查看 / 技术详情 / 下载导出</div>
+                <div class="tiny">节点：${escapeHtml(DISPLAY.nodes[item.node_name] || item.node_name)}</div>
+              </div>
+            `).join("")
+          : '<div class="list-card">当前 run 还没有产物。</div>';
+        els.artifactList.querySelectorAll("[data-artifact]").forEach((card) => {
+          card.addEventListener("click", () => loadArtifact(card.dataset.artifact));
+        });
+      }
+
+      function buildCurrentProgressHtml(snapshot, outputs) {
+        const run = snapshot?.run;
+        if (!run) {
+          return {
+            html: '<div class="kv-item">当前还没有运行中的进度信息。</div>',
+            percent: 0,
+          };
+        }
+        const completed = getCompletedFlowCount(snapshot, outputs);
+        const total = getTotalFlowCount();
+        const percent = total ? Math.round((completed / total) * 100) : 0;
+        const latestTrace = getLatestModelTrace(snapshot);
+        const currentStage = DISPLAY.nodes[run.current_node] || run.current_node || "等待开始";
+        const actualModel = latestTrace?.actual_model_id || "尚未真实调用";
+        const generationMode = latestTrace?.generation_mode
+          ? displayGenerationMode(latestTrace.generation_mode)
+          : "尚未进入模型节点";
+        const waitHint = run.status === "running" && run.current_node
+          ? "页面会自动刷新；如果长时间停在同一节点，通常表示正在等待模型返回。"
+          : "当前运行没有正在执行的节点。";
+        return {
+          html: `
+            <div class="kv-item"><b>当前阶段：</b>${escapeHtml(currentStage)}（已完成 ${completed}/${total} 步）</div>
+            <div class="kv-item"><b>是否真实调模：</b>${escapeHtml(displayBooleanState(run.actual_model_called, "是", "否"))}</div>
+            <div class="kv-item"><b>最近一次实际模型：</b>${escapeHtml(actualModel)}</div>
+            <div class="kv-item"><b>最近一次生成方式：</b>${escapeHtml(generationMode)}</div>
+            <div class="kv-item"><b>累计 Token：</b>${escapeHtml(displayTokenCount(getTotalTokenUsage(snapshot)))}</div>
+            <div class="kv-item"><b>说明：</b>${escapeHtml(waitHint)}</div>
+          `,
+          percent,
+        };
+      }
+
+      function buildReadableFallback(artifactName, content, errorMessage) {
+        const title = DISPLAY.artifacts[artifactName] || artifactName;
+        const detail = errorMessage || "整理结果暂时不可用";
+        return {
+          display_title: title,
+          summary_fields: [],
+          available_downloads: [],
+          readable_html: `
+            <div class="readable-section">
+              <h3 style="margin:0">整理结果暂不可用</h3>
+              <p class="doc-lead">${escapeHtml(detail)}</p>
+              <p class="tiny">系统已自动回退到基础中文摘要，你仍然可以继续查看下方技术详情。</p>
+            </div>
+            <div class="summary-grid">
+              ${buildArtifactSummaryHtml(artifactName, content)}
+            </div>
+          `,
+        };
+      }
+
+      async function loadArtifact(artifactName) {
+        if (!state.selectedRunId) return;
+        if (!state.selectedRunArtifacts[artifactName]) {
+          const envelope = await api(`/runs/${state.selectedRunId}/outputs/${artifactName}`);
+          state.selectedRunArtifacts[artifactName] = envelope.content;
+        }
+        const content = state.selectedRunArtifacts[artifactName];
+        if (!state.selectedReadableArtifacts[artifactName]) {
+          try {
+            state.selectedReadableArtifacts[artifactName] = await api(
+              `/runs/${state.selectedRunId}/outputs/${artifactName}/readable`
+            );
+          } catch (error) {
+            state.selectedReadableArtifacts[artifactName] = buildReadableFallback(
+              artifactName,
+              content,
+              error?.message || "整理结果接口暂时不可用"
+            );
+          }
+        }
+        const readable = state.selectedReadableArtifacts[artifactName];
+        els.artifactMeta.innerHTML = `
+          <div class="kv-item"><b>中文名称</b> ${escapeHtml(readable.display_title || DISPLAY.artifacts[artifactName] || artifactName)}</div>
+          <div class="kv-item"><b>文件名</b> ${escapeHtml(artifactName)}</div>
+          <div class="kv-item"><b>默认查看</b> 整理后的中文结果</div>
+          <div class="kv-item"><b>技术详情</b> 原始结构化结果已收纳到下方折叠区</div>
+        `;
+        renderReadableSummary(readable.summary_fields || []);
+        renderDownloadOptions(readable.available_downloads || []);
+        els.artifactReadable.innerHTML = readable.readable_html || "<div class=\"kv-item\">暂无整理后的结果。</div>";
+        els.artifactContent.textContent = typeof content === "object" ? prettyJson(content) : String(content ?? "");
+      }
+
+      function renderRunSummary(snapshot) {
+        if (!snapshot) {
+          els.runDetailSummary.innerHTML = '<div class="kv-item">请先选择一条 run 记录。</div>';
+          els.currentRunProgress.innerHTML = '<div class="kv-item">当前还没有运行中的进度信息。</div>';
+          els.currentRunProgressBar.style.width = "0%";
+          return;
+        }
+        const run = snapshot.run;
+        const evaluator = state.selectedRunArtifacts["project_evaluator.json"] || null;
+        const adapter = state.selectedRunArtifacts["commercial_adapter.json"] || null;
+        const progress = buildCurrentProgressHtml(snapshot, state.selectedRunOutputs);
+        const latestTrace = getLatestModelTrace(snapshot);
+        const traces = snapshot.traces || [];
+        const traceCards = traces.length
+          ? traces.map((trace) => `
+              <div class="trace-item">
+                <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap">
+                  <strong>${escapeHtml(DISPLAY.nodes[trace.node_name] || trace.node_name)}</strong>
+                  ${statusBadge(trace.status)}
+                </div>
+                <div class="tiny" style="margin-top:8px">选中模型：${escapeHtml(trace.selected_model_name || "-")} / 实际模型：${escapeHtml(trace.actual_model_id || "-")}</div>
+                <div class="tiny">生成方式：${escapeHtml(displayGenerationMode(trace.generation_mode))} / 是否调模：${escapeHtml(displayBooleanState(trace.actual_model_called, "是", "否"))}</div>
+                <div class="tiny">耗时：${escapeHtml(formatDuration(trace.duration_ms))} / Token：${escapeHtml(displayTokenCount(trace.token_usage?.total_tokens))} / 回退：${escapeHtml(displayBooleanState(trace.fallback_occurred, "是", "否"))}</div>
+                <div class="tiny">处理范围：${escapeHtml(trace.processing_scope || "-")}</div>
+              </div>
+            `).join("")
+          : '<div class="trace-item">当前还没有节点执行记录。</div>';
+        els.currentRunInfo.textContent = `${run.run_id} / ${DISPLAY.statuses[run.status] || run.status}`;
+        els.currentRunSummary.textContent = evaluator
+          ? `${displayGoNoGo(evaluator.go_no_go)} / ${displaySubgenre(evaluator.recommended_subgenre)} / ${evaluator.recommended_episode_count} 集`
+          : "当前 run 还没有评估摘要。";
+        els.currentRunProgress.innerHTML = progress.html;
+        els.currentRunProgressBar.style.width = `${progress.percent}%`;
+        els.runDetailSummary.innerHTML = `
+          <div class="summary-grid">
+            <div class="summary-block"><div class="tiny">当前状态</div><strong>${escapeHtml(DISPLAY.statuses[run.status] || run.status)}</strong></div>
+            <div class="summary-block"><div class="tiny">运行级别</div><strong>${escapeHtml(displayRunQualityLevel(run.run_quality_level, run.quality_gate_passed))}</strong></div>
+            <div class="summary-block"><div class="tiny">当前模型</div><strong>${escapeHtml(run.selected_model_name || "-")}</strong></div>
+            <div class="summary-block"><div class="tiny">生效集数</div><strong>${escapeHtml(run.target_length)}</strong></div>
+          </div>
+          <div class="kv-item"><b>是否真实调用模型：</b>${escapeHtml(displayBooleanState(run.actual_model_called, "是", "否"))}</div>
+          <div class="kv-item"><b>最近一次实际模型：</b>${escapeHtml(latestTrace?.actual_model_id || "尚未真实调用")}</div>
+          <div class="kv-item"><b>累计 Token：</b>${escapeHtml(displayTokenCount(getTotalTokenUsage(snapshot)))}</div>
+          <div class="kv-item"><b>全文处理状态：</b>${escapeHtml(displayFullTextStatus(run.full_text_processing_status))}</div>
+          <div class="kv-item"><b>立项建议：</b>${escapeHtml(displayGoNoGo(evaluator?.go_no_go))}，适改分 ${escapeHtml(evaluator?.adaptation_fit_score ?? "-")} / 爆款潜力 ${escapeHtml(evaluator?.hit_potential_score ?? "-")}</div>
+          <div class="kv-item"><b>推荐题材：</b>${escapeHtml(displaySubgenre(evaluator?.recommended_subgenre || adapter?.adaptation_strategy?.short_drama_subgenre))}</div>
+          <div class="kv-item"><b>当前阶段：</b>${escapeHtml(DISPLAY.nodes[run.current_node] || run.current_node || "-")}</div>
+          <div class="kv-item"><b>运行模式：</b>${escapeHtml(DISPLAY.runModes[run.run_mode] || run.run_mode)}</div>
+          <div class="kv-item"><b>正式运行门槛：</b>${escapeHtml(run.quality_gate_message || (run.quality_gate_passed ? "已满足" : "未满足"))}</div>
+          <div class="kv-item"><b>备注：</b>${escapeHtml(run.operator_notes || "无")}</div>
+          <div class="kv-item"><b>运行编号：</b>${escapeHtml(run.run_id)}</div>
+          <div class="trace-grid">${traceCards}</div>
+        `;
+      }
+
+      async function selectRun(runId, snapshot = null) {
+        stopRunPolling();
+        state.selectedRunId = runId;
+        state.selectedRunSnapshot = snapshot || await api(`/runs/${runId}`);
+        const outputsPayload = await api(`/runs/${runId}/outputs`);
+        state.selectedRunOutputs = outputsPayload.outputs || [];
+        state.selectedRunArtifacts = {};
+        state.selectedReadableArtifacts = {};
+        for (const artifactName of ["project_evaluator.json", "commercial_adapter.json", "resolved_business_rules.json"]) {
+          if (state.selectedRunOutputs.some((item) => item.artifact_name === artifactName)) {
+            const envelope = await api(`/runs/${runId}/outputs/${artifactName}`);
+            state.selectedRunArtifacts[artifactName] = envelope.content;
+          }
+        }
+        renderRunHistory();
+        renderFlow(state.selectedRunSnapshot, state.selectedRunOutputs);
+        renderArtifacts(state.selectedRunOutputs);
+        renderRunSummary(state.selectedRunSnapshot);
+        renderOverview();
+        if (state.selectedRunOutputs[0]?.artifact_name) {
+          await loadArtifact(state.selectedRunOutputs[0].artifact_name);
+        } else {
+          els.artifactMeta.innerHTML = '<div class="kv-item">当前 run 还没有产物。</div>';
+          els.artifactSummary.innerHTML = '<div class="summary-block">当前 run 还没有可查看的结果摘要。</div>';
+          els.artifactDownloads.innerHTML = '<div class="micro-note">当前没有可导出的结果文件。</div>';
+          els.artifactReadable.innerHTML = '<div class="kv-item">当前 run 还没有整理后的中文结果。</div>';
+          els.artifactContent.textContent = "";
+        }
+        scheduleRunPolling();
+      }
+
+      async function startOrRerun() {
+        const runMode = els.runModeSelect.value;
+        const targetLength = getTargetLengthPayload();
+        els.runButton.disabled = true;
+        els.runMessage.textContent = runMode === "rerun" ? "正在重跑节点..." : "正在启动运行...";
+        try {
+          let snapshot;
+          if (runMode === "rerun") {
+            const runId = els.rerunRunSelect.value || state.selectedRunId;
+            if (!runId) throw new Error("请先选择要重跑的 run。");
+            snapshot = await api(`/runs/${runId}/rerun`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                node_name: els.rerunNodeSelect.value,
+                params: {
+                  target_length: targetLength,
+                  planning_mode: els.episodeModeSelect.value === "manual" ? "manual" : "auto",
+                },
+              }),
+            });
+          } else {
+            const novelId = state.uploadedNovel?.novel_id;
+            if (!novelId) throw new Error("请先上传小说。");
+            snapshot = await api("/runs", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                novel_id: novelId,
+                target_length: targetLength,
+                planning_mode: els.episodeModeSelect.value === "manual" ? "manual" : "auto",
+                generate_scripts: runMode !== "evaluate_only",
+                run_mode: runMode,
+                operator_notes: els.operatorNotes.value || null,
+              }),
+            });
+          }
+          els.runMessage.textContent = `运行完成：${snapshot.run.run_id}`;
+          await selectRun(snapshot.run.run_id, snapshot);
+          await loadRunHistory();
+          switchConsoleSection("results");
+        } catch (error) {
+          els.runMessage.textContent = error.message;
+        } finally {
+          els.runButton.disabled = false;
+        }
+      }
+
+      async function loadPrompts() {
+        const payload = await api("/settings/prompts");
+        state.prompts = payload.prompts || [];
+        renderPromptList();
+      }
+
+      function renderPromptList() {
+        els.promptList.innerHTML = state.prompts.map((prompt) => {
+          const meta = DISPLAY.prompts[prompt.prompt_name] || { label: prompt.prompt_name, description: "未配置用途说明" };
+          return `
+            <div class="list-card ${state.selectedPrompt === prompt.prompt_name ? "active" : ""}" data-prompt="${prompt.prompt_name}">
+              <strong>${escapeHtml(meta.label)}</strong>
+              <div class="tiny" style="margin-top:8px">${escapeHtml(prompt.filename)}</div>
+              <div class="tiny">${escapeHtml(meta.description)}</div>
+              <div class="tiny">最后修改：${escapeHtml(formatTime(prompt.modified_at))}</div>
+            </div>
+          `;
+        }).join("");
+        els.promptList.querySelectorAll("[data-prompt]").forEach((card) => {
+          card.addEventListener("click", () => selectPrompt(card.dataset.prompt));
+        });
+      }
+
+      function renderPromptDetail() {
+        if (!state.selectedPromptDetail) {
+          els.promptMeta.innerHTML = '<div class="kv-item">请先在左侧选择一个提示词文件。</div>';
+          els.promptEditor.value = "";
+          return;
+        }
+        const prompt = state.selectedPromptDetail;
+        const meta = DISPLAY.prompts[prompt.prompt_name] || { label: prompt.prompt_name, description: "未配置用途说明" };
+        const runStartedAt = state.selectedRunSnapshot?.run?.started_at;
+        const freshness = runStartedAt
+          ? (new Date(prompt.modified_at).getTime() <= new Date(runStartedAt).getTime()
+              ? "当前选中 run 开始于该提示词最后修改之后，通常可认为它用了这版提示词。"
+              : "当前选中 run 早于这个提示词的最后修改时间，不能认为它用了最新提示词。")
+          : "当前未选择 run，无法判断这个 run 是否用了最新提示词。";
+        els.promptMeta.innerHTML = `
+          <div class="kv-item"><b>中文名称</b> ${escapeHtml(meta.label)}</div>
+          <div class="kv-item"><b>文件路径</b> ${escapeHtml(prompt.path)}</div>
+          <div class="kv-item"><b>用途说明</b> ${escapeHtml(meta.description)}</div>
+          <div class="kv-item"><b>最后修改</b> ${escapeHtml(formatTime(prompt.modified_at))}</div>
+          <div class="kv-item"><b>提示</b> 保存后对后续运行生效；历史 run 不会自动回写。</div>
+          <div class="kv-item"><b>当前判断</b> ${escapeHtml(freshness)}</div>
+        `;
+        els.promptEditor.value = prompt.content;
+      }
+
+      async function selectPrompt(promptName) {
+        state.selectedPrompt = promptName;
+        state.selectedPromptDetail = await api(`/settings/prompts/${promptName}`);
+        renderPromptList();
+        renderPromptDetail();
+      }
+
+      async function savePrompt() {
+        if (!state.selectedPrompt) {
+          els.promptMessage.textContent = "请先选择一个提示词文件。";
+          return;
+        }
+        els.savePromptButton.disabled = true;
+        els.promptMessage.textContent = "正在保存提示词...";
+        try {
+          const payload = await api(`/settings/prompts/${state.selectedPrompt}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ content: els.promptEditor.value }),
+          });
+          state.selectedPromptDetail = payload.prompt;
+          els.promptMessage.textContent = "提示词已保存，后续运行会读取新内容。";
+          await loadPrompts();
+          renderPromptDetail();
+        } catch (error) {
+          els.promptMessage.textContent = error.message;
+        } finally {
+          els.savePromptButton.disabled = false;
+        }
+      }
+
+      async function reloadPrompt() {
+        if (!state.selectedPrompt) {
+          els.promptMessage.textContent = "请先选择一个提示词文件。";
+          return;
+        }
+        state.selectedPromptDetail = await api(`/settings/prompts/${state.selectedPrompt}`);
+        els.promptMessage.textContent = "已重新读取提示词文件。";
+        renderPromptDetail();
+      }
+
+      function switchTab(mode) {
+        const promptMode = mode === "prompts";
+        els.consoleView.classList.toggle("hidden", promptMode);
+        els.promptsView.classList.toggle("hidden", !promptMode);
+        els.tabConsole.classList.toggle("active", !promptMode);
+        els.tabConsole.classList.toggle("secondary", promptMode);
+        els.tabPrompts.classList.toggle("active", promptMode);
+        els.tabPrompts.classList.toggle("secondary", !promptMode);
+      }
+
+      function bindEvents() {
+        els.tabConsole.addEventListener("click", () => switchTab("console"));
+        els.tabPrompts.addEventListener("click", () => switchTab("prompts"));
+        els.consoleSectionButtons.forEach((button) => {
+          button.addEventListener("click", () => switchConsoleSection(button.dataset.consoleSection));
+        });
+        els.refreshModelsButton.addEventListener("click", async () => {
+          els.modelMessage.textContent = "正在刷新模型列表...";
+          try { await loadModels(); els.modelMessage.textContent = "模型列表已刷新。"; } catch (error) { els.modelMessage.textContent = error.message; }
+        });
+        els.testModelButton.addEventListener("click", testCurrentApiConnectivity);
+        els.registryProviderSelect.addEventListener("change", () => applyProviderDefaults(false));
+        els.newRegistryModelButton.addEventListener("click", () => {
+          resetModelForm();
+          els.registryModelMessage.textContent = "已重置表单，可以新增一个模型项。";
+        });
+        els.saveRegistryModelButton.addEventListener("click", saveRegistryModel);
+        els.deleteRegistryModelButton.addEventListener("click", deleteRegistryModel);
+        els.saveRegistryKeyButton.addEventListener("click", saveRegistryApiKey);
+        els.clearRegistryKeyButton.addEventListener("click", clearRegistryApiKey);
+        els.saveModelButton.addEventListener("click", async () => {
+          els.saveModelButton.disabled = true;
+          els.modelMessage.textContent = "正在切换模型...";
+          try {
+            const payload = await api("/settings/models/select", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ model_name: els.modelSelect.value }),
+            });
+            els.modelMessage.textContent = payload.message || `已切换到 ${payload.current_default_model_name}`;
+            await loadModels();
+          } catch (error) {
+            els.modelMessage.textContent = error.message;
+          } finally {
+            els.saveModelButton.disabled = false;
+          }
+        });
+        els.uploadButton.addEventListener("click", uploadNovel);
+        els.runButton.addEventListener("click", startOrRerun);
+        els.episodeModeSelect.addEventListener("change", () => {
+          els.manualTargetWrapper.classList.toggle("hidden", els.episodeModeSelect.value !== "manual");
+        });
+        els.runModeSelect.addEventListener("change", updateRunModeUI);
+        els.savePromptButton.addEventListener("click", savePrompt);
+        els.reloadPromptButton.addEventListener("click", reloadPrompt);
+      }
+
+      async function bootstrap() {
+        bindEvents();
+        renderAgentMap();
+        renderApiTestResult(null);
+        resetModelForm();
+        switchConsoleSection("start");
+        els.manualTargetWrapper.classList.add("hidden");
+        updateRunModeUI();
+        await Promise.all([loadModels(), loadPrompts(), loadRunHistory()]);
+        if (state.runHistory[0]) {
+          await selectRun(state.runHistory[0].run_id);
+        } else {
+          renderFlow(null, []);
+          renderArtifacts([]);
+          renderRunSummary(null);
+        }
+      }
+
+      bootstrap().catch((error) => {
+        els.runMessage.textContent = error.message || "页面初始化失败";
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,93 @@
+version: "2026-04-v1"
+
+global_character_rules:
+  every_lead_must_have:
+    - visible_label
+    - core_desire
+    - persistent_obstacle
+    - secret_or_information_gap
+    - commercial_function
+  every_antagonist_must_have:
+    - clear_goal
+    - active_actions
+    - escalation_path
+  no_tool_only_characters: true
+  merge_redundant_support_roles: true
+
+roles:
+  female_lead:
+    must_have:
+      - "可识别身份标签"
+      - "主动决策能力"
+      - "至少一个不可轻易替代的技能/资源/秘密"
+    commercial_functions:
+      - 承压带入
+      - 反击兑现
+      - 价值觉醒
+      - 情绪牵引
+    forbidden:
+      - "高光全靠男主施舍"
+      - "连续被虐但不做选择"
+
+  male_lead:
+    must_have:
+      - "偏爱兑现能力"
+      - "权力或行动资源"
+      - "情绪转变弧线"
+    commercial_functions:
+      - 护短
+      - 站队
+      - 后悔
+      - 危机救场
+    forbidden:
+      - "只会送钱"
+      - "没有代价的全能上帝"
+
+  antagonist:
+    must_have:
+      - "对主角有真实威胁"
+      - "每10集至少一次主动出手"
+      - "明确失败节点"
+    commercial_functions:
+      - 制造低谷
+      - 贡献愤怒
+      - 激发反杀
+    forbidden:
+      - "只负责吵架"
+      - "动机模糊"
+
+  supporter:
+    types:
+      - friend
+      - sibling
+      - elder
+      - colleague
+    commercial_functions:
+      - 助攻
+      - 信息补足
+      - 节奏加速
+      - 观众嘴替
+    forbidden:
+      - "重复解释剧情"
+      - "和主角功能完全重叠"
+
+  elder_family_role:
+    must_have:
+      - "代际立场"
+      - "家庭秩序诉求"
+    commercial_functions:
+      - 家庭压力
+      - 情感审判
+      - 真相转折器
+
+relationship_engines:
+  - id: forced_binding
+    examples: [闪婚, 协议婚姻, 同居, 被迫合作, 联盟]
+  - id: hidden_identity_gap
+    examples: [真假身份, 马甲, 血缘秘密, 隐婚]
+  - id: social_pressure
+    examples: [家族, 职场, 婚恋舆论, 熟人社会]
+  - id: value_conflict
+    examples: [要尊严还是要关系, 要复仇还是要原谅]
+  - id: mission_alliance
+    examples: [共同敌人, 调查真相, 完成任务]

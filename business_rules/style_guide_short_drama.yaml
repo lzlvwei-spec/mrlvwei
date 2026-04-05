@@ -1,0 +1,46 @@
+version: "2026-04-v1"
+
+dialogue_rules:
+  max_avg_chars_per_line: 18
+  max_consecutive_exposition_lines: 2
+  min_sharp_lines_per_episode: 3
+  closing_line_should_hook: true
+  prefer:
+    - "短句"
+    - "态度先行"
+    - "少解释多对撞"
+    - "一句台词承担推进+立人设+情绪"
+  avoid:
+    - "长段抒情"
+    - "文学化心理独白"
+    - "连续解释世界观"
+    - "所有角色同一种说话方式"
+
+scene_rules:
+  preferred_core_character_count: 2
+  max_core_character_count: 3
+  preferred_locations:
+    - 家
+    - 公司
+    - 走廊
+    - 门口
+    - 医院
+    - 停车场
+    - 餐厅
+    - 酒店
+  every_scene_must_have:
+    - "dramatic_purpose"
+    - "attitude_shift_or_information_shift"
+  exit_hook_rate_target: 0.7
+
+tone_by_subgenre:
+  urban_sweet:
+    tone: [拉扯, 偏爱, 口是心非]
+  family_ethics:
+    tone: [委屈, 压抑, 爆发, 立边界]
+  female_awakening:
+    tone: [清醒, 反击, 自证, 决断]
+  high_concept_romance:
+    tone: [设定趣味, 反差, 关系推进]
+  quality_male_intrigue:
+    tone: [任务压力, 反转, 博弈, 克制]

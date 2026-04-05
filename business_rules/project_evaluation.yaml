@@ -1,0 +1,105 @@
+version: "2026-04-v1"
+
+hard_gates:
+  - id: min_high_value_events
+    label: "高价值事件数量"
+    metric: high_value_event_count
+    min_value: 3
+    description: "至少要有足够的高价值事件，才能支撑短剧连续推进。"
+  - id: min_hook_candidates
+    label: "有效钩子数量"
+    metric: hook_candidate_count
+    min_value: 2
+    description: "至少要能持续抛出追看问题。"
+  - id: min_lead_characters
+    label: "核心主角数量"
+    metric: lead_character_count
+    min_value: 2
+    description: "至少要有清晰的主角关系对撞。"
+  - id: min_visualizable_event_ratio
+    label: "可视化事件占比"
+    metric: visualizable_event_ratio
+    min_value: 0.5
+    description: "可视化事件占比太低，会拖累短剧转化效率。"
+  - id: max_padding_risk
+    label: "注水风险上限"
+    metric: padding_risk_score
+    max_value: 8.2
+    description: "注水风险过高，不建议直接进入完整改编。"
+
+afs_dimensions:
+  - id: market_fit
+    label: "题材市场适配度"
+    weight: 18
+  - id: relationship_engine
+    label: "关系引擎强度"
+    weight: 15
+  - id: payoff_density
+    label: "爽点兑现密度"
+    weight: 14
+  - id: hook_sustainability
+    label: "钩子持续能力"
+    weight: 12
+  - id: compressibility
+    label: "结构压缩性"
+    weight: 10
+  - id: visualizable_low_cost
+    label: "可视化与低成本拍摄性"
+    weight: 10
+  - id: character_clarity
+    label: "人物商业功能清晰度"
+    weight: 8
+  - id: pacing_sustainability
+    label: "节奏可持续性"
+    weight: 6
+  - id: premium_potential
+    label: "精品化潜力"
+    weight: 4
+  - id: compliance_risk
+    label: "合规与风险控制"
+    weight: 3
+
+hps_dimensions:
+  - id: opening_retention
+    label: "开篇停留力"
+    weight: 20
+  - id: first_payoff_speed
+    label: "首波爽点到达速度"
+    weight: 18
+  - id: title_packaging
+    label: "封面标题可包装性"
+    weight: 15
+  - id: clip_spreadability
+    label: "切片传播性"
+    weight: 15
+  - id: character_discussion
+    label: "角色讨论度"
+    weight: 12
+  - id: emotional_memory
+    label: "情绪记忆点"
+    weight: 10
+  - id: differentiation
+    label: "题材差异化"
+    weight: 10
+
+decision_thresholds:
+  go:
+    min_afs: 72
+    min_hps: 70
+  conditional_go:
+    min_afs: 56
+    min_hps: 55
+
+episode_count_bands:
+  - episode_count: 40
+    min_score: 0.0
+    max_score: 5.4
+  - episode_count: 60
+    min_score: 5.4
+    max_score: 6.9
+  - episode_count: 80
+    min_score: 6.9
+    max_score: 8.2
+  - episode_count: 100
+    min_score: 8.2
+    max_score: 10.0

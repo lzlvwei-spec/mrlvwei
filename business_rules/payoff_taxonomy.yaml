@@ -1,0 +1,137 @@
+version: "2026-04-v1"
+
+payoff_types:
+  - id: slap_face
+    name: "打脸"
+    weight: 1.0
+    clip_value: high
+    earliest_episode: 1
+    recommended_frequency_per_10_eps: 2
+  - id: public_reversal
+    name: "公开反转"
+    weight: 0.95
+    clip_value: high
+    earliest_episode: 3
+    recommended_frequency_per_10_eps: 1
+  - id: identity_reveal_partial
+    name: "局部掉马"
+    weight: 0.92
+    clip_value: high
+    earliest_episode: 6
+    recommended_frequency_per_10_eps: 1
+  - id: identity_reveal_full
+    name: "全面掉马"
+    weight: 1.0
+    clip_value: high
+    earliest_episode: 35
+    recommended_frequency_per_10_eps: 0
+  - id: protection
+    name: "护短偏爱"
+    weight: 0.9
+    clip_value: high
+    earliest_episode: 2
+    recommended_frequency_per_10_eps: 2
+  - id: jealousy
+    name: "吃醋修罗场"
+    weight: 0.75
+    clip_value: medium
+    earliest_episode: 4
+    recommended_frequency_per_10_eps: 1
+  - id: grievance_release
+    name: "委屈释放"
+    weight: 0.88
+    clip_value: medium
+    earliest_episode: 1
+    recommended_frequency_per_10_eps: 1
+  - id: truth_exposure
+    name: "真相揭露"
+    weight: 0.93
+    clip_value: high
+    earliest_episode: 8
+    recommended_frequency_per_10_eps: 1
+  - id: competence_showcase
+    name: "能力高光"
+    weight: 0.82
+    clip_value: medium
+    earliest_episode: 2
+    recommended_frequency_per_10_eps: 1
+  - id: revenge
+    name: "复仇兑现"
+    weight: 0.95
+    clip_value: high
+    earliest_episode: 10
+    recommended_frequency_per_10_eps: 1
+  - id: boundary_setting
+    name: "立规矩/划边界"
+    weight: 0.8
+    clip_value: medium
+    earliest_episode: 2
+    recommended_frequency_per_10_eps: 1
+  - id: reunion
+    name: "和解/重逢"
+    weight: 0.68
+    clip_value: medium
+    earliest_episode: 20
+    recommended_frequency_per_10_eps: 1
+
+hook_types:
+  - id: info_hook
+    name: "信息钩子"
+    strength: high
+    description: "观众知道有秘密，但不知道真相"
+  - id: relationship_hook
+    name: "关系钩子"
+    strength: high
+    description: "下一步关系变化最值得追"
+  - id: identity_hook
+    name: "身份钩子"
+    strength: high
+    description: "马甲/血缘/身份真假"
+  - id: punishment_hook
+    name: "惩罚钩子"
+    strength: high
+    description: "坏人何时翻车"
+  - id: emotional_hook
+    name: "情绪钩子"
+    strength: medium
+    description: "原不原谅/回不回头/站不站队"
+  - id: rule_hook
+    name: "设定钩子"
+    strength: medium
+    description: "高概念规则下一步如何反转"
+
+frontload_rules:
+  opening_window_eps: [1, 5]
+  required_opening_payoffs:
+    min_count: 2
+    allowed:
+      - slap_face
+      - protection
+      - grievance_release
+      - competence_showcase
+      - boundary_setting
+  first_major_reversal_window_eps: [6, 12]
+  first_major_reveal_window_eps: [8, 18]
+
+paywall_rules:
+  first_paywall_window: [7, 12]
+  strong_paywall_windows:
+    - [9, 10]
+    - [19, 20]
+    - [29, 30]
+    - [39, 40]
+    - [49, 50]
+    - [59, 60]
+    - [69, 70]
+    - [79, 80]
+    - [89, 90]
+  hard_rule:
+    "episode_before_paywall_must_create_urgent_question": true
+    "episode_after_paywall_must_deliver_partial_resolution": true
+    "max_fake_cliffhangers_per_10_eps": 2
+
+anti_fatigue_rules:
+  no_same_payoff_more_than_twice_in_5_eps: true
+  no_same_hook_type_more_than_three_times_in_5_eps: true
+  if_three_eps_continuous_suffering:
+    require_relief_or_counterattack_next_ep: true

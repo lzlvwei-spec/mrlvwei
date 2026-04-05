@@ -1,0 +1,263 @@
+version: "2026-04-v1"
+default_market: "cn_micro_drama"
+default_format: "vertical_commercial_short_drama"
+
+global_strategy:
+  priority_order:
+    - audience_fit
+    - hook_efficiency
+    - payoff_density
+    - narrative_logic
+    - character_clarity
+    - production_feasibility
+  allow_hybrid_subgenre: true
+  max_primary_subgenres: 2
+  max_secondary_subgenres: 2
+
+audience_segments:
+  - id: female_18_34
+    description: "高活跃、高付费核心人群"
+    prefers:
+      - female_revenge
+      - urban_sweet
+      - identity_reveal
+      - female_awakening
+      - family_power
+      - high_concept_romance
+  - id: urban_young_mixed
+    description: "年轻化、白领化、审美升级人群"
+    prefers:
+      - female_awakening
+      - urban_sweet
+      - high_concept_romance
+      - workplace_relationship
+      - light_suspense
+  - id: family_midlife_40_59
+    description: "家庭伦理、代际关系、婚恋困局"
+    prefers:
+      - family_ethics
+      - marriage_conflict
+      - hometown_healing
+      - middle_age_relationship
+  - id: silver_60_plus
+    description: "偏免费、偏家庭与情感共鸣"
+    prefers:
+      - family_ethics
+      - elder_romance
+      - rural_local_life
+      - reunion_redemption
+  - id: male_quality_segment
+    description: "男频仍有空间，但要求更强设定与品质"
+    prefers:
+      - quality_male_intrigue
+      - republican_intrigue
+      - profession_mission
+      - high_concept_action
+
+subgenres:
+  - id: urban_reverse
+    market_heat: hot
+    audience_fit:
+      - female_18_34
+      - urban_young_mixed
+    premise_engines:
+      - "被压制主角快速建立屈辱处境"
+      - "信息差/身份差驱动逆袭"
+      - "高频打脸 + 中段翻盘 + 后段总清算"
+    mandatory_elements:
+      - "前3集建立主要压迫关系"
+      - "前5集至少1次有效翻盘"
+      - "前10集至少1次身份/资源反转"
+    frontload_payoffs:
+      - slap_face
+      - protection
+      - public_reversal
+      - identity_reveal_partial
+    avoid_patterns:
+      - "纯吼叫式反派"
+      - "连续3集只有受虐无回报"
+      - "无逻辑天降资源"
+    recommended_tags:
+      - 打脸
+      - 逆袭
+      - 翻盘
+      - 公开反杀
+
+  - id: urban_sweet
+    market_heat: hot
+    audience_fit:
+      - female_18_34
+      - urban_young_mixed
+    premise_engines:
+      - "强绑定关系：闪婚/协议/同居/职场绑定"
+      - "嘴硬心软 + 偏爱兑现"
+      - "误会-护短-吃醋-表态循环"
+    mandatory_elements:
+      - "第1-3集必须完成关系绑定"
+      - "前6集至少2次护短或偏爱兑现"
+      - "每10集至少1次关系升级或公开危机"
+    frontload_payoffs:
+      - protection
+      - jealousy
+      - public_stance
+      - intimate_tension
+    avoid_patterns:
+      - "只有甜没有威胁"
+      - "全靠误会拖延"
+      - "男主功能只有送钱"
+    recommended_tags:
+      - 先婚后爱
+      - 偏爱
+      - 吃醋
+      - 护短
+
+  - id: family_ethics
+    market_heat: hot
+    audience_fit:
+      - family_midlife_40_59
+      - silver_60_plus
+      - female_18_34
+    premise_engines:
+      - "婚姻/亲情/婆媳/赡养/代际冲突"
+      - "熟人社会中的委屈与反击"
+      - "小切口、大情绪、强共鸣"
+    mandatory_elements:
+      - "第一集给出明确家庭矛盾"
+      - "前5集完成一次情绪爆点或决裂"
+      - "每8-10集有一次家族层面的真相揭露"
+    frontload_payoffs:
+      - grievance_release
+      - truth_exposure
+      - boundary_setting
+      - family_reversal
+    avoid_patterns:
+      - "完全悬浮豪门壳"
+      - "只有吵架没有代价"
+      - "角色立场反复横跳"
+    recommended_tags:
+      - 家庭伦理
+      - 婆媳
+      - 亲情反击
+      - 婚姻困局
+
+  - id: female_awakening
+    market_heat: hot
+    audience_fit:
+      - female_18_34
+      - urban_young_mixed
+    premise_engines:
+      - "女主从被定义到自我定义"
+      - "爱情线服务成长，不吞掉成长"
+      - "白切黑/复仇美学/价值觉醒"
+    mandatory_elements:
+      - "女主必须有主动决策弧"
+      - "不能只靠男主拯救完成结局"
+      - "至少3次关键节点由女主亲手推进"
+    frontload_payoffs:
+      - competence_showcase
+      - boundary_setting
+      - revenge
+      - self_choice
+    avoid_patterns:
+      - "假大女主真恋爱脑"
+      - "成长只靠口号"
+      - "女主高光全部转给男主"
+    recommended_tags:
+      - 女性觉醒
+      - 自我成长
+      - 反杀
+      - 白切黑
+
+  - id: high_concept_romance
+    market_heat: rising
+    audience_fit:
+      - female_18_34
+      - urban_young_mixed
+    premise_engines:
+      - "读心术/穿书/系统/时间循环/灵魂互换"
+      - "强设定必须服务情感与反转"
+      - "一设定一核心玩法，不堆叠"
+    mandatory_elements:
+      - "前2集讲清规则"
+      - "每5集必须有一次设定玩法升级"
+      - "设定必须能可视化"
+    frontload_payoffs:
+      - secret_access
+      - irony
+      - anticipation
+      - paradox_reversal
+    avoid_patterns:
+      - "规则不清"
+      - "设定只负责解释，不负责推进"
+      - "中段设定失效"
+    recommended_tags:
+      - 脑洞
+      - 设定流
+      - 读心
+      - 穿书
+
+  - id: rural_local_life
+    market_heat: rising
+    audience_fit:
+      - family_midlife_40_59
+      - silver_60_plus
+      - urban_young_mixed
+    premise_engines:
+      - "返乡/乡土人情/地方特色/熟人冲突"
+      - "治愈感与现实矛盾并行"
+      - "地方文化可做差异化卖点"
+    mandatory_elements:
+      - "地方性元素必须融入冲突，不可只当背景"
+      - "至少有一条家庭或返乡关系线"
+    frontload_payoffs:
+      - reunion
+      - dignity_restore
+      - local_pride
+      - emotional_repair
+    avoid_patterns:
+      - "空景观化"
+      - "只有慢生活没有戏剧冲突"
+    recommended_tags:
+      - 返乡
+      - 乡村
+      - 治愈
+      - 家乡
+
+  - id: quality_male_intrigue
+    market_heat: selective
+    audience_fit:
+      - male_quality_segment
+      - urban_young_mixed
+    premise_engines:
+      - "任务/悬疑/时代/职业/家国博弈"
+      - "不是简单战神回归，而是高概念冲突 + 精准人物动机"
+      - "男主能力必须带代价"
+    mandatory_elements:
+      - "不能使用陈旧赘婿/战神模板直出"
+      - "必须有清晰任务线与反派策略线"
+      - "至少一个女性角色不是工具人"
+    frontload_payoffs:
+      - competence_showcase
+      - hidden_identity
+      - tactical_reversal
+      - mission_progress
+    avoid_patterns:
+      - "神医赘婿/战神归来公式套皮"
+      - "纯男性意淫台词"
+      - "全员智商下线衬托男主"
+    recommended_tags:
+      - 男频精品化
+      - 谍战
+      - 职业使命
+      - 悬疑博弈
+
+cooling_patterns:
+  - id: legacy_contract_ba_zong
+    description: "传统霸总+契约婚姻直给公式"
+    rule: "only_allow_if_refreshed_with_female_arc_or_family_conflict_or_high_concept"
+  - id: war_god_returns
+    description: "战神归来无升级版本"
+    rule: "deprioritize"
+  - id: miracle_son_in_law
+    description: "神医赘婿纯模板"
+    rule: "deprioritize"

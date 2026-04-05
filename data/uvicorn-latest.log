@@ -1,0 +1,6 @@
+INFO:     127.0.0.1:19833 - "GET /web HTTP/1.1" 200 OK
+INFO:     127.0.0.1:26482 - "GET /web HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50152 - "GET /settings/models HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50161 - "POST /novels/upload HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50166 - "GET /runs/history HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50173 - "GET /runs/history HTTP/1.1" 200 OK

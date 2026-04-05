@@ -1,0 +1,34 @@
+version: "2026-04-v1"
+
+quality_thresholds:
+  adaptation_strategy:
+    must_have_non_empty:
+      - project_logline
+      - short_drama_subgenre
+      - core_relationship_engine
+      - monetization_beats
+
+  episode_plan:
+    min_episode_count: 80
+    preferred_episode_count: 100
+    require_paywall_candidates_in_first_30_eps: true
+    min_paywall_candidates_first_30_eps: 3
+    min_high_clip_ratio: 0.35
+    max_repeated_cliffhanger_pattern_ratio: 0.25
+
+  scripts:
+    require_first_3_eps_binding: true
+    require_first_5_eps_payoff: true
+    require_first_10_eps_major_reversal: true
+    max_avg_dialogue_length: 18
+    min_sharp_lines_per_ep: 3
+    min_scenes_per_ep: 3
+    max_scenes_per_ep: 8
+
+  red_flags:
+    - "连续3集只有受虐没有回报"
+    - "男主万能降临超过2次/10集"
+    - "空钩子连续出现超过2次"
+    - "反派只会辱骂不会行动"
+    - "女主主动决策缺失"
+    - "高概念规则前后矛盾"

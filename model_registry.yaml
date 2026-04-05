@@ -1,0 +1,27 @@
+version: 2026-04-v1
+default_model_name: deepseek-reasoner
+models:
+  deepseek-reasoner:
+    model_name: deepseek-reasoner
+    provider: deepseek
+    base_url: https://api.deepseek.com/v1
+    api_key_env_name: DAF_DEEPSEEK_API_KEY
+    supports_structured_output: true
+    supports_reasoning: true
+    is_enabled: true
+  doubao-seed-2-0-pro-260215:
+    model_name: doubao-seed-2-0-pro-260215
+    provider: volcengine
+    base_url: https://ark.cn-beijing.volces.com/api/v3
+    api_key_env_name: DAF_ARK_API_KEY
+    supports_structured_output: true
+    supports_reasoning: true
+    is_enabled: true
+  claude-sonnet-4-6:
+    model_name: claude-sonnet-4-6
+    provider: anthropic
+    base_url: https://aicoding.2233.ai
+    api_key_env_name: DAF_ANTHROPIC_API_KEY
+    supports_structured_output: true
+    supports_reasoning: true
+    is_enabled: true

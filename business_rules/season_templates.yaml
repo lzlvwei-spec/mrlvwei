@@ -1,0 +1,254 @@
+version: "2026-04-v2"
+
+default_template: season_100_ep
+
+templates:
+  season_40_ep:
+    target_episode_count: 40
+    opening_rules:
+      ep_1:
+        must_include:
+          - "硬冲突画面或狠台词"
+          - "主角当前最低点"
+          - "明确追看问题"
+      ep_1_to_3:
+        must_include:
+          - "核心关系绑定"
+          - "核心压迫关系"
+      ep_1_to_5:
+        must_include:
+          - "至少1次有效打脸/反击/偏爱兑现"
+      ep_6_to_10:
+        must_include:
+          - "第一次中型翻盘"
+          - "第一次较强身份/信息反转"
+    blocks:
+      - name: setup_binding
+        range: [1, 6]
+        goals:
+          - 立人设
+          - 立关系
+          - 立压迫
+          - 立主悬念
+      - name: escalation
+        range: [7, 16]
+        goals:
+          - 加新阻碍
+          - 增加反派动作
+          - 高频小爽点释放
+          - 埋关键秘密
+      - name: monetization_core
+        range: [17, 28]
+        goals:
+          - 每4集1个中高潮
+          - 每8集1个大钩子
+          - 感情线与身份线交替推进
+          - 至少1次重大掉马或总翻盘
+      - name: collapse_and_rebuild
+        range: [29, 34]
+        goals:
+          - 高虐高反转
+          - 关系崩盘
+          - 真相逼近
+          - 反派最后冲刺
+      - name: settlement
+        range: [35, 40]
+        goals:
+          - 总清算
+          - 真相公开
+          - 关系回收
+          - 情绪大兑现
+    density_rules:
+      min_mid_climax_per_4_eps: 1
+      min_major_hook_per_8_eps: 1
+      min_high_clip_eps_ratio: 0.42
+      max_low_conflict_eps_streak: 1
+
+  season_60_ep:
+    target_episode_count: 60
+    opening_rules:
+      ep_1:
+        must_include:
+          - "硬冲突画面或狠台词"
+          - "主角当前最低点"
+          - "明确追看问题"
+      ep_1_to_3:
+        must_include:
+          - "核心关系绑定"
+          - "核心压迫关系"
+      ep_1_to_5:
+        must_include:
+          - "至少1次有效打脸/反击/偏爱兑现"
+      ep_6_to_10:
+        must_include:
+          - "第一次中型翻盘"
+          - "第一次较强身份/信息反转"
+    blocks:
+      - name: setup_binding
+        range: [1, 8]
+        goals:
+          - 立人设
+          - 立关系
+          - 立压迫
+          - 立主悬念
+      - name: escalation
+        range: [9, 20]
+        goals:
+          - 加新阻碍
+          - 增加反派动作
+          - 小爽点高频释放
+          - 埋关键秘密
+      - name: monetization_core
+        range: [21, 38]
+        goals:
+          - 每4-5集1个中高潮
+          - 每8-10集1个大钩子
+          - 感情线与身份线交替推进
+          - 至少1次重大掉马或总翻盘
+      - name: collapse_and_rebuild
+        range: [39, 50]
+        goals:
+          - 高虐高反转
+          - 关系崩盘
+          - 真相逼近
+          - 反派最后冲刺
+      - name: settlement
+        range: [51, 60]
+        goals:
+          - 总清算
+          - 真相公开
+          - 关系回收
+          - 情绪大兑现
+    density_rules:
+      min_mid_climax_per_4_eps: 1
+      min_major_hook_per_8_eps: 1
+      min_high_clip_eps_ratio: 0.40
+      max_low_conflict_eps_streak: 2
+
+  season_80_ep:
+    target_episode_count: 80
+    opening_rules:
+      ep_1:
+        must_include:
+          - "硬冲突画面或狠台词"
+          - "主角当前最低点"
+          - "明确追看问题"
+      ep_1_to_3:
+        must_include:
+          - "核心关系绑定"
+          - "核心压迫关系"
+      ep_1_to_5:
+        must_include:
+          - "至少1次有效打脸/反击/偏爱兑现"
+      ep_6_to_10:
+        must_include:
+          - "第一次中型翻盘"
+          - "第一次较强身份/信息反转"
+    blocks:
+      - name: setup_binding
+        range: [1, 10]
+        goals:
+          - 立人设
+          - 立关系
+          - 立压迫
+          - 立主悬念
+      - name: escalation
+        range: [11, 24]
+        goals:
+          - 加新阻碍
+          - 增加反派动作
+          - 小爽点高频释放
+          - 埋关键秘密
+      - name: monetization_core
+        range: [25, 48]
+        goals:
+          - 每4集1个中高潮
+          - 每8集1个大钩子
+          - 感情线与身份线交替推进
+          - 至少1次重大掉马或总翻盘
+      - name: collapse_and_rebuild
+        range: [49, 68]
+        goals:
+          - 高虐高反转
+          - 关系崩盘
+          - 真相逼近
+          - 反派最后冲刺
+      - name: settlement
+        range: [69, 80]
+        goals:
+          - 总清算
+          - 真相公开
+          - 关系回收
+          - 情绪大兑现
+    compress_from_100_ep:
+      - "setup_binding block remains"
+      - "escalation reduce to 11-24"
+      - "monetization_core reduce to 25-48"
+      - "collapse_and_rebuild reduce to 49-68"
+      - "settlement reduce to 69-80"
+    density_rules:
+      min_mid_climax_per_4_eps: 1
+      min_major_hook_per_8_eps: 1
+      min_high_clip_eps_ratio: 0.38
+      max_low_conflict_eps_streak: 2
+
+  season_100_ep:
+    target_episode_count: 100
+    opening_rules:
+      ep_1:
+        must_include:
+          - "硬冲突画面或狠台词"
+          - "主角当前最低点"
+          - "明确追看问题"
+      ep_1_to_3:
+        must_include:
+          - "核心关系绑定"
+          - "核心压迫关系"
+      ep_1_to_5:
+        must_include:
+          - "至少1次有效打脸/反击/偏爱兑现"
+      ep_6_to_10:
+        must_include:
+          - "第一次中型翻盘"
+          - "第一次较强身份/信息反转"
+    blocks:
+      - name: setup_binding
+        range: [1, 10]
+        goals:
+          - 立人设
+          - 立关系
+          - 立压迫
+          - 立主悬念
+      - name: escalation
+        range: [11, 30]
+        goals:
+          - 加新阻碍
+          - 增加反派动作
+          - 小爽点高频释放
+          - 埋关键秘密
+      - name: monetization_core
+        range: [31, 60]
+        goals:
+          - 每5集1个中高潮
+          - 每10集1个大钩子
+          - 感情线与身份线交替推进
+          - 至少1次重大掉马或总翻盘
+      - name: collapse_and_rebuild
+        range: [61, 85]
+        goals:
+          - 高虐高反转
+          - 关系崩盘
+          - 真相逼近
+          - 反派最后冲刺
+      - name: settlement
+        range: [86, 100]
+        goals:
+          - 总清算
+          - 真相公开
+          - 关系回收
+          - 情绪大兑现
+    density_rules:
+      min_mid_climax_per_5_eps: 1
+      min_major_hook_per_10_eps: 1
+      min_high_clip_eps_ratio: 0.35
+      max_low_conflict_eps_streak: 2
